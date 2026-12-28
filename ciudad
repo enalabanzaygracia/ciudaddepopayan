@@ -1,0 +1,12 @@
+if (npc.tipo === 'vendedor' && dentroTienda) {
+
+    agregarBotonCompraVendedor();
+
+} else {
+
+    const botonCompra = $('btnComprarTiendaWeb');
+
+    if (botonCompra) {
+        botonCompra.style.display = 'none';
+    }
+}
