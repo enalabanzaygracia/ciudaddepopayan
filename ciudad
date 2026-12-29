@@ -1,12 +1,6432 @@
-if (npc.tipo === 'vendedor' && dentroTienda) {
 
-    agregarBotonCompraVendedor();
+<?php
+/*
+============================================================
+ CENTRO COMERCIAL DIGITAL ANDREY 2.0
+ CIUDAD COMERCIAL 3D - POPAYÁN, COLOMBIA
 
-} else {
+ MOTOR 3D: THREE.JS
+ BACKEND: PHP
+ DATOS: JAVASCRIPT LOCAL
+ BASE DE DATOS: NO REQUERIDA
 
-    const botonCompra = $('btnComprarTiendaWeb');
+ FUNCIONES:
+ - Primera y tercera persona
+ - Colisiones físicas
+ - Cinco establecimientos comerciales
+ - Interiores independientes
+ - NPC ciudadanos y vendedores
+ - Diálogos interactivos
+ - Productos seleccionables
+ - Carrito y simulación de compras
+ - Minimapa
+ - Controles de escritorio y móviles
+============================================================
+*/
 
-    if (botonCompra) {
-        botonCompra.style.display = 'none';
+$negocios = [
+    [
+        'nombre' => 'Digital Andrey',
+        'categoria' => 'Tecnología y soluciones digitales',
+        'descripcion' => 'Tecnología, software, comercio electrónico y transformación digital.',
+        'color' => '#9b59ff',
+        'x' => -20,
+        'productos' => [
+            ['nombre'=>'Sistema POS Digital Andrey','precio'=>100000,'descripcion'=>'Sistema de ventas, inventarios, caja y facturación.'],
+            ['nombre'=>'Tienda virtual','precio'=>250000,'descripcion'=>'Solución de comercio electrónico para negocios.'],
+            ['nombre'=>'Página web empresarial','precio'=>180000,'descripcion'=>'Diseño y desarrollo de páginas web.'],
+            ['nombre'=>'Asesoría tecnológica','precio'=>50000,'descripcion'=>'Acompañamiento para transformar tu negocio.']
+        ]
+    ],
+    [
+        'nombre' => 'Panadería Colonial',
+        'categoria' => 'Panadería',
+        'descripcion' => 'Pan artesanal, productos horneados y tradición.',
+        'color' => '#d69b48',
+        'x' => -10,
+        'productos' => [
+            ['nombre'=>'Pan artesanal','precio'=>3000,'descripcion'=>'Pan tradicional recién horneado.'],
+            ['nombre'=>'Croissant','precio'=>4500,'descripcion'=>'Croissant de mantequilla.'],
+            ['nombre'=>'Pastel de pollo','precio'=>5000,'descripcion'=>'Pastel horneado de pollo.'],
+            ['nombre'=>'Café colombiano','precio'=>3500,'descripcion'=>'Café preparado al momento.']
+        ]
+    ],
+    [
+        'nombre' => 'Supermercado Popular',
+        'categoria' => 'Supermercado',
+        'descripcion' => 'Productos para el hogar y abastecimiento.',
+        'color' => '#39a96b',
+        'x' => 0,
+        'productos' => [
+            ['nombre'=>'Arroz 1 kg','precio'=>4500,'descripcion'=>'Arroz de consumo familiar.'],
+            ['nombre'=>'Aceite 1 litro','precio'=>9500,'descripcion'=>'Aceite vegetal.'],
+            ['nombre'=>'Azúcar 1 kg','precio'=>4200,'descripcion'=>'Azúcar blanca.'],
+            ['nombre'=>'Leche 1 litro','precio'=>4800,'descripcion'=>'Leche entera.']
+        ]
+    ],
+    [
+        'nombre' => 'Restaurante Sabor',
+        'categoria' => 'Gastronomía',
+        'descripcion' => 'Sabores locales y experiencias gastronómicas.',
+        'color' => '#e45c58',
+        'x' => 10,
+        'productos' => [
+            ['nombre'=>'Almuerzo ejecutivo','precio'=>16000,'descripcion'=>'Almuerzo completo del día.'],
+            ['nombre'=>'Bandeja paisa','precio'=>24000,'descripcion'=>'Plato tradicional colombiano.'],
+            ['nombre'=>'Jugo natural','precio'=>6000,'descripcion'=>'Jugo preparado con fruta natural.'],
+            ['nombre'=>'Hamburguesa especial','precio'=>18000,'descripcion'=>'Hamburguesa de la casa.']
+        ]
+    ],
+    [
+        'nombre' => 'Tienda de Variedades',
+        'categoria' => 'Comercio',
+        'descripcion' => 'Variedad de productos y artículos para todos.',
+        'color' => '#e2b93b',
+        'x' => 20,
+        'productos' => [
+            ['nombre'=>'Cuaderno','precio'=>5000,'descripcion'=>'Cuaderno para uso escolar.'],
+            ['nombre'=>'Termo','precio'=>18000,'descripcion'=>'Termo reutilizable.'],
+            ['nombre'=>'Mochila','precio'=>45000,'descripcion'=>'Mochila de uso diario.'],
+            ['nombre'=>'Audífonos','precio'=>25000,'descripcion'=>'Audífonos para dispositivos móviles.']
+        ]
+    ],
+
+    // =====================================================
+    // GASTRONOMÍA Y ALIMENTOS
+    // =====================================================
+
+    [
+        'nombre' => 'Noelia Pastry',
+        'categoria' => 'Repostería y pastelería',
+        'descripcion' => 'Repostería artesanal, tortas, postres y experiencias dulces.',
+        'color' => '#f28ab2',
+        'x' => 30,
+        'productos' => [
+            ['nombre'=>'Torta personalizada','precio'=>85000,'descripcion'=>'Torta artesanal para celebraciones.'],
+            ['nombre'=>'Cheesecake','precio'=>12000,'descripcion'=>'Postre cremoso de queso.'],
+            ['nombre'=>'Cupcakes','precio'=>6000,'descripcion'=>'Cupcakes decorados artesanalmente.'],
+            ['nombre'=>'Brownie','precio'=>5000,'descripcion'=>'Brownie de chocolate.']
+        ]
+    ],
+    [
+        'nombre' => 'TerraPan',
+        'categoria' => 'Panadería y cafetería',
+        'descripcion' => 'Panadería, productos frescos y soluciones para el comercio.',
+        'color' => '#bd8b55',
+        'x' => 40,
+        'productos' => [
+            ['nombre'=>'Pan tradicional','precio'=>1000,'descripcion'=>'Pan fresco del día.'],
+            ['nombre'=>'Pan integral','precio'=>3500,'descripcion'=>'Pan elaborado con harina integral.'],
+            ['nombre'=>'Pastel de queso','precio'=>4500,'descripcion'=>'Pastel horneado relleno de queso.'],
+            ['nombre'=>'Desayuno especial','precio'=>12000,'descripcion'=>'Desayuno preparado para comenzar el día.']
+        ]
+    ],
+    [
+        'nombre' => 'TortiPan',
+        'categoria' => 'Panadería',
+        'descripcion' => 'Productos de panadería y alimentos recién preparados.',
+        'color' => '#c58b42',
+        'x' => 50,
+        'productos' => [
+            ['nombre'=>'Pan de bono','precio'=>2500,'descripcion'=>'Pan de bono tradicional.'],
+            ['nombre'=>'Almojábana','precio'=>2500,'descripcion'=>'Producto horneado de queso.'],
+            ['nombre'=>'Pandebono','precio'=>2500,'descripcion'=>'Producto artesanal de panadería.'],
+            ['nombre'=>'Empanada','precio'=>3000,'descripcion'=>'Empanada recién preparada.']
+        ]
+    ],
+    [
+        'nombre' => 'Sabor Callejero',
+        'categoria' => 'Restaurante y comidas rápidas',
+        'descripcion' => 'Comidas rápidas, hamburguesas, domicilios y gastronomía urbana.',
+        'color' => '#e74c3c',
+        'x' => 60,
+        'productos' => [
+            ['nombre'=>'Hamburguesa especial','precio'=>18000,'descripcion'=>'Hamburguesa preparada al estilo de la casa.'],
+            ['nombre'=>'Salchipapa','precio'=>15000,'descripcion'=>'Papas, salchicha y acompañamientos.'],
+            ['nombre'=>'Perro caliente','precio'=>12000,'descripcion'=>'Perro caliente con salsas y adiciones.'],
+            ['nombre'=>'Combo familiar','precio'=>45000,'descripcion'=>'Combinación de comidas rápidas para compartir.']
+        ]
+    ],
+    [
+        'nombre' => 'Heladería La Planta',
+        'categoria' => 'Heladería',
+        'descripcion' => 'Helados, postres fríos y productos refrescantes.',
+        'color' => '#8ed8ed',
+        'x' => 70,
+        'productos' => [
+            ['nombre'=>'Cono de helado','precio'=>5000,'descripcion'=>'Helado servido en cono.'],
+            ['nombre'=>'Copa de helado','precio'=>9000,'descripcion'=>'Copa con sabores y acompañamientos.'],
+            ['nombre'=>'Malteada','precio'=>10000,'descripcion'=>'Bebida fría preparada con helado.'],
+            ['nombre'=>'Banana split','precio'=>14000,'descripcion'=>'Postre de banano con helado.']
+        ]
+    ],
+
+    // =====================================================
+    // COMERCIO Y TIENDAS
+    // =====================================================
+
+    [
+        'nombre' => 'Tienda Yanella',
+        'categoria' => 'Tienda y comercio',
+        'descripcion' => 'Productos de consumo, artículos y atención comercial.',
+        'color' => '#e6a23c',
+        'x' => 80,
+        'productos' => [
+            ['nombre'=>'Productos de aseo','precio'=>8000,'descripcion'=>'Artículos para la limpieza del hogar.'],
+            ['nombre'=>'Víveres','precio'=>5000,'descripcion'=>'Productos básicos de consumo.'],
+            ['nombre'=>'Bebidas','precio'=>3500,'descripcion'=>'Bebidas para toda ocasión.'],
+            ['nombre'=>'Artículos para el hogar','precio'=>12000,'descripcion'=>'Productos de uso doméstico.']
+        ]
+    ],
+    [
+        'nombre' => 'La Bodega de Pineda',
+        'categoria' => 'Bodega y distribución',
+        'descripcion' => 'Comercialización y distribución de productos para negocios y hogares.',
+        'color' => '#d4a017',
+        'x' => 90,
+        'productos' => [
+            ['nombre'=>'Mercado familiar','precio'=>80000,'descripcion'=>'Selección de productos de primera necesidad.'],
+            ['nombre'=>'Arroz por bulto','precio'=>165000,'descripcion'=>'Arroz para abastecimiento.'],
+            ['nombre'=>'Aceite de cocina','precio'=>12000,'descripcion'=>'Aceite para uso doméstico y comercial.'],
+            ['nombre'=>'Productos al por mayor','precio'=>100000,'descripcion'=>'Abastecimiento para pequeños comercios.']
+        ]
+    ],
+    [
+        'nombre' => 'Cocoa Boutique',
+        'categoria' => 'Moda y accesorios',
+        'descripcion' => 'Moda, prendas de vestir, accesorios y tendencias.',
+        'color' => '#b76e79',
+        'x' => 100,
+        'productos' => [
+            ['nombre'=>'Vestido de moda','precio'=>85000,'descripcion'=>'Prenda femenina de temporada.'],
+            ['nombre'=>'Blusa elegante','precio'=>55000,'descripcion'=>'Blusa para diferentes ocasiones.'],
+            ['nombre'=>'Bolso femenino','precio'=>95000,'descripcion'=>'Accesorio de moda.'],
+            ['nombre'=>'Accesorios','precio'=>25000,'descripcion'=>'Complementos para vestir.']
+        ]
+    ],
+
+    // =====================================================
+    // SALUD Y BIENESTAR
+    // =====================================================
+
+    [
+        'nombre' => 'Salud Balance',
+        'categoria' => 'Salud y bienestar',
+        'descripcion' => 'Productos y servicios orientados al bienestar y estilo de vida saludable.',
+        'color' => '#39b982',
+        'x' => 110,
+        'productos' => [
+            ['nombre'=>'Asesoría de bienestar','precio'=>50000,'descripcion'=>'Orientación para hábitos saludables.'],
+            ['nombre'=>'Plan de alimentación','precio'=>80000,'descripcion'=>'Plan de alimentación personalizado.'],
+            ['nombre'=>'Productos saludables','precio'=>15000,'descripcion'=>'Alternativas para una vida saludable.'],
+            ['nombre'=>'Consulta de orientación','precio'=>60000,'descripcion'=>'Acompañamiento en bienestar integral.']
+        ]
+    ],
+    [
+        'nombre' => 'Sanación Natural',
+        'categoria' => 'Tienda naturista',
+        'descripcion' => 'Productos naturales, suplementos y alternativas para el bienestar.',
+        'color' => '#52ad69',
+        'x' => 120,
+        'productos' => [
+            ['nombre'=>'Productos naturales','precio'=>18000,'descripcion'=>'Productos de origen natural.'],
+            ['nombre'=>'Infusiones naturales','precio'=>12000,'descripcion'=>'Bebidas e infusiones de plantas.'],
+            ['nombre'=>'Vitaminas','precio'=>25000,'descripcion'=>'Productos de suplementación.'],
+            ['nombre'=>'Asesoría naturista','precio'=>30000,'descripcion'=>'Orientación sobre productos naturales.']
+        ]
+    ],
+    [
+        'nombre' => 'Gimnasio',
+        'categoria' => 'Deporte y acondicionamiento físico',
+        'descripcion' => 'Entrenamiento, acondicionamiento físico y vida saludable.',
+        'color' => '#f39c12',
+        'x' => 130,
+        'productos' => [
+            ['nombre'=>'Mensualidad gimnasio','precio'=>80000,'descripcion'=>'Acceso a las instalaciones durante un mes.'],
+            ['nombre'=>'Entrenamiento personalizado','precio'=>50000,'descripcion'=>'Sesión de entrenamiento individual.'],
+            ['nombre'=>'Plan trimestral','precio'=>210000,'descripcion'=>'Acceso al gimnasio durante tres meses.'],
+            ['nombre'=>'Evaluación física','precio'=>35000,'descripcion'=>'Valoración inicial del estado físico.']
+        ]
+    ],
+
+    // =====================================================
+    // SERVICIOS Y EXPERIENCIAS
+    // =====================================================
+
+    [
+        'nombre' => 'Cabañas Río Grande',
+        'categoria' => 'Turismo y alojamiento',
+        'descripcion' => 'Alojamiento, descanso y experiencias turísticas en Coconuco.',
+        'color' => '#4b9b73',
+        'x' => 140,
+        'productos' => [
+            ['nombre'=>'Alojamiento por noche','precio'=>180000,'descripcion'=>'Hospedaje para disfrutar del entorno natural.'],
+            ['nombre'=>'Plan pareja','precio'=>250000,'descripcion'=>'Experiencia de descanso para dos personas.'],
+            ['nombre'=>'Plan familiar','precio'=>350000,'descripcion'=>'Alojamiento para compartir en familia.'],
+            ['nombre'=>'Experiencia turística','precio'=>80000,'descripcion'=>'Actividad recreativa en la región.']
+        ]
+    ],
+    [
+        'nombre' => 'Taller de Motos',
+        'categoria' => 'Mecánica y mantenimiento',
+        'descripcion' => 'Mantenimiento, reparación y diagnóstico de motocicletas.',
+        'color' => '#607d8b',
+        'x' => 150,
+        'productos' => [
+            ['nombre'=>'Cambio de aceite','precio'=>25000,'descripcion'=>'Servicio de cambio de aceite para motocicleta.'],
+            ['nombre'=>'Revisión general','precio'=>50000,'descripcion'=>'Inspección de componentes principales.'],
+            ['nombre'=>'Mantenimiento preventivo','precio'=>80000,'descripcion'=>'Servicio preventivo para motocicletas.'],
+            ['nombre'=>'Diagnóstico mecánico','precio'=>30000,'descripcion'=>'Evaluación de fallas y funcionamiento.']
+        ]
+    ],
+    [
+        'nombre' => 'Gestión de Parqueadero',
+        'categoria' => 'Parqueadero y servicios',
+        'descripcion' => 'Administración y gestión de espacios de estacionamiento.',
+        'color' => '#566573',
+        'x' => 160,
+        'productos' => [
+            ['nombre'=>'Parqueadero por hora','precio'=>3000,'descripcion'=>'Servicio de estacionamiento por hora.'],
+            ['nombre'=>'Parqueadero por día','precio'=>15000,'descripcion'=>'Servicio de estacionamiento diario.'],
+            ['nombre'=>'Plan mensual','precio'=>150000,'descripcion'=>'Acceso mensual al estacionamiento.'],
+            ['nombre'=>'Servicio de administración','precio'=>100000,'descripcion'=>'Gestión de parqueaderos y control de ingresos.']
+        ]
+    ],
+    [
+        'nombre' => 'Peluquería y Belleza',
+        'categoria' => 'Belleza y cuidado personal',
+        'descripcion' => 'Cuidado capilar, estética, belleza y asesoría de imagen.',
+        'color' => '#d889b5',
+        'x' => 170,
+        'productos' => [
+            ['nombre'=>'Corte de cabello','precio'=>18000,'descripcion'=>'Servicio de corte de cabello.'],
+            ['nombre'=>'Cepillado','precio'=>25000,'descripcion'=>'Peinado y cepillado profesional.'],
+            ['nombre'=>'Manicure','precio'=>20000,'descripcion'=>'Cuidado y arreglo de uñas.'],
+            ['nombre'=>'Tratamiento capilar','precio'=>50000,'descripcion'=>'Tratamiento para el cuidado del cabello.']
+        ]
+    ],
+    [
+        'nombre' => 'Club Solo para Solteros',
+        'categoria' => 'Entretenimiento y comunidad',
+        'descripcion' => 'Espacios de encuentro, experiencias sociales y actividades para conocer personas.',
+        'color' => '#e84393',
+        'x' => 180,
+        'productos' => [
+            ['nombre'=>'Membresía básica','precio'=>30000,'descripcion'=>'Acceso a actividades y comunidad.'],
+            ['nombre'=>'Entrada a evento','precio'=>25000,'descripcion'=>'Ingreso a eventos sociales.'],
+            ['nombre'=>'Membresía premium','precio'=>80000,'descripcion'=>'Beneficios especiales y experiencias exclusivas.'],
+            ['nombre'=>'Evento especial','precio'=>50000,'descripcion'=>'Participación en encuentros y actividades.']
+        ]
+    ],
+
+    // =====================================================
+    // SERVICIOS PROFESIONALES Y DIGITALES
+    // =====================================================
+
+    [
+        'nombre' => 'Mundo Publicidad',
+        'categoria' => 'Publicidad y marketing',
+        'descripcion' => 'Diseño publicitario, impresión, imagen corporativa y comunicación visual.',
+        'color' => '#3498db',
+        'x' => 190,
+        'productos' => [
+            ['nombre'=>'Diseño de logotipo','precio'=>120000,'descripcion'=>'Creación de identidad visual empresarial.'],
+            ['nombre'=>'Diseño de publicidad','precio'=>50000,'descripcion'=>'Piezas gráficas para redes sociales.'],
+            ['nombre'=>'Volantes publicitarios','precio'=>80000,'descripcion'=>'Diseño e impresión de volantes.'],
+            ['nombre'=>'Campaña publicitaria','precio'=>180000,'descripcion'=>'Estrategia de promoción de marca.']
+        ]
+    ],
+    [
+        'nombre' => 'Plantillas Legales',
+        'categoria' => 'Servicios legales digitales',
+        'descripcion' => 'Documentos, formatos y recursos digitales para apoyar procesos administrativos y legales.',
+        'color' => '#34495e',
+        'x' => 200,
+        'productos' => [
+            ['nombre'=>'Plantilla de contrato','precio'=>25000,'descripcion'=>'Formato editable de contrato.'],
+            ['nombre'=>'Documento empresarial','precio'=>35000,'descripcion'=>'Plantilla para procesos empresariales.'],
+            ['nombre'=>'Formato administrativo','precio'=>15000,'descripcion'=>'Documento editable de gestión administrativa.'],
+            ['nombre'=>'Paquete de documentos','precio'=>80000,'descripcion'=>'Colección de formatos digitales.']
+        ]
+    ],
+    [
+        'nombre' => 'Arquitectos del Estilo de Vida',
+        'categoria' => 'Diseño y asesoría',
+        'descripcion' => 'Diseño de espacios, arquitectura, estilo de vida y asesoría creativa.',
+        'color' => '#16a085',
+        'x' => 210,
+        'productos' => [
+            ['nombre'=>'Asesoría de diseño','precio'=>80000,'descripcion'=>'Orientación para diseñar espacios.'],
+            ['nombre'=>'Diseño de interiores','precio'=>250000,'descripcion'=>'Propuesta de diseño interior.'],
+            ['nombre'=>'Plan de distribución','precio'=>180000,'descripcion'=>'Organización funcional de espacios.'],
+            ['nombre'=>'Consultoría de proyectos','precio'=>120000,'descripcion'=>'Asesoría para proyectos de diseño.']
+        ]
+    ],
+    [
+        'nombre' => 'Centro de Experiencias Digitales',
+        'categoria' => 'Tecnología e innovación',
+        'descripcion' => 'Experiencias interactivas, simulaciones, videojuegos y aprendizaje tecnológico.',
+        'color' => '#8e44ad',
+        'x' => 220,
+        'productos' => [
+            ['nombre'=>'Experiencia 3D','precio'=>15000,'descripcion'=>'Recorrido interactivo en un entorno tridimensional.'],
+            ['nombre'=>'Juego de memoria','precio'=>5000,'descripcion'=>'Actividad interactiva de memoria.'],
+            ['nombre'=>'Simulador espacial','precio'=>10000,'descripcion'=>'Experiencia de simulación espacial.'],
+            ['nombre'=>'Capacitación digital','precio'=>50000,'descripcion'=>'Aprendizaje práctico de herramientas tecnológicas.']
+        ]
+    ]
+];
+
+?>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090812">
+
+<title>Ciudad Comercial Digital Andrey 2.0 | Popayán</title>
+
+<style>
+/* ============================================================
+   CENTRO COMERCIAL DIGITAL ANDREY
+   CIUDAD COMERCIAL 3D - DISEÑO PREMIUM
+   Identidad: Negro | Dorado | Morado | Cristal
+   Responsive | Desktop | Tablet | Móvil
+============================================================ */
+
+/* ============================================================
+   1. VARIABLES GLOBALES
+============================================================ */
+
+:root {
+    --oro: #ffd778;
+    --oro-claro: #fff0b5;
+    --oro-oscuro: #b88632;
+
+    --morado: #a66bff;
+    --morado-neon: #bd83ff;
+    --morado-oscuro: #5828a8;
+
+    --oscuro: #070610;
+    --panel: rgba(13, 10, 27, .94);
+    --panel-claro: rgba(28, 19, 49, .96);
+
+    --texto: #ffffff;
+    --texto-secundario: #c6bfd8;
+
+    --borde: rgba(255, 215, 120, .28);
+    --brillo: 0 0 25px rgba(166, 107, 255, .20);
+    --sombra: 0 18px 55px rgba(0, 0, 0, .55);
+
+    --verde: #65e5a0;
+    --rojo: #ff6685;
+
+    --radio: 18px;
+    --transicion: .25s ease;
+}
+
+/* ============================================================
+   2. CONFIGURACIÓN GENERAL
+============================================================ */
+
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+
+    overflow: hidden;
+    overscroll-behavior: none;
+
+    background: var(--oscuro);
+    color: var(--texto);
+
+    font-family: "Segoe UI", Arial, sans-serif;
+
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+body {
+    isolation: isolate;
+}
+
+button,
+input,
+textarea,
+select {
+    font-family: inherit;
+}
+
+button {
+    outline: none;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+    outline: 2px solid var(--oro);
+    outline-offset: 3px;
+}
+
+button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+    pointer-events: none;
+    filter: grayscale(.5);
+}
+
+/* ============================================================
+   3. ESCENARIO 3D
+============================================================ */
+
+#ciudad3d {
+    position: fixed;
+    inset: 0;
+
+    z-index: 0;
+
+    width: 100%;
+    height: 100%;
+
+    display: block;
+
+    outline: none;
+    touch-action: none;
+
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* ============================================================
+   4. CAPA DECORATIVA DE LA CIUDAD
+============================================================ */
+
+.ciudad-overlay {
+    position: fixed;
+    inset: 0;
+
+    z-index: 1;
+
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.luz-ciudad {
+    position: absolute;
+
+    width: 300px;
+    height: 300px;
+
+    border-radius: 50%;
+    filter: blur(100px);
+
+    opacity: .12;
+}
+
+.luz-uno {
+    background: var(--morado);
+    top: 15%;
+    left: -150px;
+}
+
+.luz-dos {
+    background: var(--oro);
+    right: -150px;
+    bottom: 10%;
+}
+
+.lineas-ciudad {
+    position: absolute;
+    inset: 0;
+
+    background: linear-gradient(
+        180deg,
+        rgba(7, 6, 16, .12),
+        transparent 30%,
+        transparent 75%,
+        rgba(7, 6, 16, .12)
+    );
+}
+
+/* ============================================================
+   5. HUD GENERAL
+============================================================ */
+
+.hud {
+    position: fixed;
+    z-index: 10;
+
+    color: white;
+    pointer-events: none;
+}
+
+/* ============================================================
+   6. BARRA SUPERIOR
+============================================================ */
+
+.topbar {
+    position: fixed;
+
+    top: 16px;
+    left: 16px;
+    right: 16px;
+
+    z-index: 25;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 12px;
+    min-height: 55px;
+
+    pointer-events: none;
+}
+
+/* ============================================================
+   7. IDENTIDAD DIGITAL ANDREY
+============================================================ */
+
+.brand {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    min-width: 0;
+    max-width: min(430px, 55vw);
+
+    padding: 13px 18px;
+
+    overflow: hidden;
+
+    background: linear-gradient(
+        135deg,
+        rgba(20, 14, 39, .96),
+        rgba(9, 8, 20, .94)
+    );
+
+    border: 1px solid var(--borde);
+    border-radius: 16px;
+
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+
+    box-shadow:
+        0 8px 30px rgba(0, 0, 0, .35),
+        0 0 22px rgba(166, 107, 255, .10),
+        inset 0 1px rgba(255, 255, 255, .06);
+}
+
+.brand::before {
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    bottom: 0;
+    left: 0;
+
+    width: 3px;
+
+    background: linear-gradient(
+        180deg,
+        var(--oro),
+        var(--morado)
+    );
+
+    box-shadow: 0 0 15px var(--oro);
+}
+
+.brand-icono {
+    flex-shrink: 0;
+
+    width: 38px;
+    height: 38px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 12px;
+
+    background: linear-gradient(
+        135deg,
+        var(--oro),
+        #9b59ff
+    );
+
+    color: #160e25;
+
+    font-size: 23px;
+    font-weight: 900;
+
+    box-shadow: 0 0 20px rgba(166, 107, 255, .35);
+
+    transition: transform var(--transicion);
+}
+
+.brand:hover .brand-icono {
+    transform: rotate(-7deg) scale(1.06);
+}
+
+.brand-texto {
+    display: block;
+    min-width: 0;
+}
+
+.brand strong {
+    display: block;
+
+    color: var(--oro);
+
+    font-size: 16px;
+    font-weight: 900;
+
+    letter-spacing: .7px;
+    line-height: 1.25;
+
+    text-shadow: 0 0 15px rgba(255, 215, 120, .3);
+}
+
+.brand small {
+    display: block;
+
+    margin-top: 4px;
+
+    color: var(--texto-secundario);
+
+    font-size: 10px;
+    letter-spacing: 1.2px;
+    line-height: 1.4;
+}
+
+/* ============================================================
+   8. BOTONES SUPERIORES
+============================================================ */
+
+.hud-buttons {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    flex-wrap: wrap;
+    gap: 8px;
+
+    pointer-events: auto;
+}
+
+.hud button,
+.action-button,
+.ui-button {
+    position: relative;
+    overflow: hidden;
+
+    min-height: 40px;
+
+    padding: 11px 16px;
+
+    color: white;
+
+    background: linear-gradient(
+        135deg,
+        rgba(45, 29, 76, .96),
+        rgba(20, 13, 37, .96)
+    );
+
+    border: 1px solid rgba(255, 215, 120, .40);
+    border-radius: 11px;
+
+    cursor: pointer;
+
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .3px;
+
+    box-shadow:
+        0 5px 18px rgba(0, 0, 0, .25),
+        inset 0 1px rgba(255, 255, 255, .08);
+
+    transition:
+        transform var(--transicion),
+        background var(--transicion),
+        border-color var(--transicion),
+        box-shadow var(--transicion);
+}
+
+.hud button::before,
+.action-button::before,
+.ui-button::before {
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: -120%;
+
+    width: 70%;
+    height: 100%;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, .15),
+        transparent
+    );
+
+    transform: skewX(-25deg);
+    transition: left .5s ease;
+
+    pointer-events: none;
+}
+
+.hud button:hover,
+.action-button:hover,
+.ui-button:hover {
+    transform: translateY(-3px);
+
+    background: linear-gradient(
+        135deg,
+        #7643c5,
+        #352052
+    );
+
+    border-color: var(--oro);
+
+    box-shadow:
+        0 8px 25px rgba(166, 107, 255, .25),
+        0 0 15px rgba(255, 215, 120, .12);
+}
+
+.hud button:hover::before,
+.action-button:hover::before,
+.ui-button:hover::before {
+    left: 150%;
+}
+
+.hud button:active,
+.action-button:active,
+.ui-button:active {
+    transform: scale(.96);
+}
+
+/* ============================================================
+   9. INFORMACIÓN DE ZONA
+============================================================ */
+
+.info-zona {
+    position: fixed;
+
+    top: 95px;
+    left: 16px;
+
+    z-index: 15;
+
+    display: flex;
+    align-items: center;
+    gap: 11px;
+
+    min-width: 210px;
+
+    padding: 13px 16px;
+
+    color: white;
+
+    background: linear-gradient(
+        135deg,
+        rgba(28, 19, 49, .95),
+        rgba(8, 7, 18, .94)
+    );
+
+    border: 1px solid var(--borde);
+    border-left: 4px solid var(--oro);
+
+    border-radius: 15px;
+
+    pointer-events: none;
+
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+
+    box-shadow:
+        0 12px 35px rgba(0, 0, 0, .35),
+        0 0 18px rgba(255, 215, 120, .08);
+}
+
+.zona-icono {
+    flex-shrink: 0;
+    font-size: 23px;
+}
+
+.zona-contenido {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+
+.zona-etiqueta {
+    color: #b99ce8;
+
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+}
+
+.info-zona strong {
+    display: block;
+
+    margin-bottom: 4px;
+
+    color: var(--oro);
+
+    font-size: 13px;
+    letter-spacing: .5px;
+}
+
+.info-zona small {
+    color: #ddd;
+
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.zona-indicador {
+    flex-shrink: 0;
+
+    width: 8px;
+    height: 8px;
+
+    margin-left: 8px;
+
+    border-radius: 50%;
+
+    background: var(--verde);
+
+    box-shadow: 0 0 12px var(--verde);
+
+    animation: indicadorZona 2s infinite;
+}
+
+@keyframes indicadorZona {
+    0%, 100% {
+        box-shadow: 0 0 5px var(--verde);
+    }
+
+    50% {
+        box-shadow: 0 0 16px var(--verde);
     }
 }
+
+/* ============================================================
+   10. INDICADOR DE INTERACCIÓN
+============================================================ */
+
+.interaccion {
+    position: fixed;
+
+    z-index: 30;
+
+    bottom: 105px;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    display: none;
+    align-items: center;
+    gap: 12px;
+
+    width: max-content;
+    min-width: 0;
+    max-width: min(90vw, 450px);
+
+    padding: 14px 24px;
+
+    color: white;
+    text-align: center;
+
+    background: linear-gradient(
+        135deg,
+        rgba(22, 14, 42, .97),
+        rgba(8, 7, 17, .97)
+    );
+
+    border: 1px solid var(--oro);
+    border-radius: 15px;
+
+    pointer-events: none;
+
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+
+    box-shadow:
+        0 0 30px rgba(255, 215, 120, .14),
+        0 15px 40px rgba(0, 0, 0, .45);
+}
+
+.interaccion-icono {
+    flex-shrink: 0;
+
+    width: 34px;
+    height: 34px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 10px;
+
+    background: rgba(155, 89, 255, .20);
+
+    color: var(--oro);
+    font-size: 20px;
+}
+
+.interaccion-contenido {
+    min-width: 0;
+    text-align: left;
+}
+
+.interaccion strong {
+    display: block;
+
+    margin-bottom: 4px;
+
+    color: var(--oro);
+    font-size: 14px;
+}
+
+/* ============================================================
+   11. RETÍCULA CENTRAL
+============================================================ */
+
+.reticula {
+    position: fixed;
+
+    z-index: 8;
+
+    top: 50%;
+    left: 50%;
+
+    width: 12px;
+    height: 12px;
+
+    border: 1px solid var(--oro);
+    border-radius: 50%;
+
+    transform: translate(-50%, -50%);
+
+    pointer-events: none;
+
+    box-shadow:
+        0 0 8px var(--oro),
+        0 0 20px rgba(255, 215, 120, .4);
+
+    transition:
+        width .15s ease,
+        height .15s ease;
+}
+
+.reticula::after {
+    content: "";
+
+    position: absolute;
+    inset: 3px;
+
+    background: var(--oro);
+    border-radius: 50%;
+}
+
+/* ============================================================
+   12. MINIMAPA
+============================================================ */
+
+.minimapa {
+    position: fixed;
+
+    right: 18px;
+    bottom: 18px;
+
+    z-index: 15;
+
+    width: 165px;
+    height: 165px;
+
+    padding-top: 25px;
+
+    overflow: hidden;
+    isolation: isolate;
+
+    background: linear-gradient(
+        145deg,
+        rgba(17, 12, 32, .97),
+        rgba(7, 6, 16, .97)
+    );
+
+    border: 1px solid rgba(255, 215, 120, .65);
+    border-radius: 18px;
+
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+
+    box-shadow:
+        0 10px 35px rgba(0, 0, 0, .5),
+        0 0 20px rgba(166, 107, 255, .12);
+}
+
+#mapa {
+    position: relative;
+    z-index: 1;
+
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    max-width: 100%;
+    max-height: 100%;
+}
+
+.minimapa-titulo {
+    position: absolute;
+
+    top: 7px;
+    left: 0;
+    right: 0;
+
+    z-index: 2;
+
+    color: var(--oro);
+
+    text-align: center;
+
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: .7px;
+
+    pointer-events: none;
+}
+
+.minimapa-pie {
+    position: absolute;
+
+    bottom: 4px;
+    left: 0;
+    right: 0;
+
+    z-index: 2;
+
+    color: #bda8dc;
+
+    text-align: center;
+
+    font-size: 7px;
+    letter-spacing: 1px;
+
+    pointer-events: none;
+}
+
+/* ============================================================
+   13. PANELES GENERALES
+============================================================ */
+
+.panel {
+    position: fixed;
+
+    top: 50%;
+    left: 50%;
+
+    z-index: 40;
+
+    transform: translate(-50%, -50%);
+
+    width: min(540px, calc(100% - 25px));
+
+    max-height: min(85vh, 760px);
+    max-height: min(85dvh, 760px);
+
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    overscroll-behavior: contain;
+    isolation: isolate;
+
+    padding: 27px;
+
+    color: white;
+
+    background:
+        radial-gradient(
+            circle at top right,
+            rgba(112, 61, 174, .18),
+            transparent 45%
+        ),
+        linear-gradient(
+            145deg,
+            rgba(22, 16, 39, .98),
+            rgba(8, 7, 18, .99)
+        );
+
+    border: 1px solid rgba(255, 215, 120, .55);
+    border-radius: 22px;
+
+    box-shadow:
+        0 30px 90px rgba(0, 0, 0, .75),
+        0 0 35px rgba(166, 107, 255, .16);
+
+    display: none;
+
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+
+    scrollbar-width: thin;
+    scrollbar-color: var(--morado) #120d20;
+}
+
+.panel::-webkit-scrollbar {
+    width: 6px;
+}
+
+.panel::-webkit-scrollbar-thumb {
+    background: var(--morado);
+    border-radius: 10px;
+}
+
+.panel::-webkit-scrollbar-track {
+    background: #120d20;
+}
+
+.panel h2 {
+    margin: 0 0 15px;
+
+    padding-right: 32px;
+
+    color: var(--oro);
+
+    font-size: 23px;
+    font-weight: 900;
+    letter-spacing: .3px;
+    line-height: 1.25;
+
+    overflow-wrap: anywhere;
+}
+
+.panel p {
+    color: #d5d0df;
+
+    font-size: 14px;
+    line-height: 1.7;
+
+    overflow-wrap: anywhere;
+}
+
+.panel img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* ============================================================
+   14. DECORACIÓN DE PANELES
+============================================================ */
+
+.panel-decoracion {
+    position: absolute;
+
+    top: 0;
+    left: 0;
+    right: 0;
+
+    z-index: 1;
+
+    height: 4px;
+
+    background: linear-gradient(
+        90deg,
+        var(--morado),
+        var(--oro),
+        var(--morado)
+    );
+
+    pointer-events: none;
+}
+
+.panel-etiqueta {
+    margin-bottom: 14px;
+
+    color: #c5a3ff;
+
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1.4px;
+}
+
+.panel-separador {
+    width: 65px;
+    height: 3px;
+
+    margin: 13px 0;
+
+    background: linear-gradient(
+        90deg,
+        var(--oro),
+        var(--morado)
+    );
+
+    border-radius: 5px;
+}
+
+.panel-categoria {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    margin: 14px 0;
+
+    color: var(--oro);
+    font-size: 12px;
+}
+
+.panel-botones {
+    display: grid;
+    gap: 9px;
+
+    margin-top: 20px;
+}
+
+.boton-principal {
+    color: white !important;
+
+    background: linear-gradient(
+        110deg,
+        #8952d0,
+        #4e267e
+    ) !important;
+
+    border: 1px solid #d5b4ff !important;
+}
+
+.boton-principal:hover {
+    background: linear-gradient(
+        110deg,
+        #a66bff,
+        #7140bd
+    ) !important;
+}
+
+.boton-secundario {
+    background: rgba(255, 255, 255, .05) !important;
+    border: 1px solid rgba(255, 255, 255, .16) !important;
+}
+
+/* ============================================================
+   15. BOTÓN CERRAR
+============================================================ */
+
+.cerrar {
+    position: absolute;
+
+    top: 11px;
+    right: 13px;
+
+    z-index: 5;
+
+    width: 35px;
+    height: 35px;
+
+    display: grid;
+    place-items: center;
+
+    color: white;
+
+    background: rgba(255, 255, 255, .06);
+
+    border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: 10px;
+
+    font-size: 23px;
+
+    cursor: pointer;
+
+    transition: var(--transicion);
+}
+
+.cerrar:hover {
+    background: #a63b5b;
+    border-color: #ff829f;
+    transform: rotate(90deg);
+}
+
+/* ============================================================
+   16. PANTALLA DE PAUSA Y BIENVENIDA
+============================================================ */
+
+.pausa {
+    position: fixed;
+    inset: 0;
+
+    z-index: 50;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 20px;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    overscroll-behavior: contain;
+    isolation: isolate;
+
+    color: white;
+    text-align: center;
+
+    background:
+        radial-gradient(
+            circle at center,
+            rgba(92, 48, 145, .25),
+            rgba(5, 4, 12, .96) 65%
+        );
+
+    backdrop-filter: blur(12px);
+}
+
+.pausa.oculto {
+    display: none;
+}
+
+.pausa-fondo {
+    position: absolute;
+    inset: 0;
+
+    z-index: -1;
+
+    overflow: hidden;
+
+    background:
+        radial-gradient(
+            ellipse at 20% 20%,
+            rgba(81, 45, 123, .4),
+            transparent 45%
+        ),
+        radial-gradient(
+            ellipse at 80% 80%,
+            rgba(166, 107, 255, .2),
+            transparent 45%
+        ),
+        linear-gradient(
+            135deg,
+            #080612,
+            #120b22 55%,
+            #070610
+        );
+}
+
+.pausa-luz {
+    position: absolute;
+
+    width: 320px;
+    height: 320px;
+
+    border-radius: 50%;
+
+    filter: blur(100px);
+    opacity: .25;
+}
+
+.pausa-luz-uno {
+    background: var(--morado);
+    left: -100px;
+    top: -100px;
+}
+
+.pausa-luz-dos {
+    background: var(--oro);
+    right: -150px;
+    bottom: -120px;
+}
+
+.pausa-contenido {
+    position: relative;
+    z-index: 1;
+
+    width: min(650px, 100%);
+    max-width: 650px;
+
+    padding: 45px 35px;
+
+    overflow: hidden;
+
+    background: rgba(16, 11, 31, .88);
+
+    border: 1px solid rgba(255, 215, 120, .55);
+    border-radius: 24px;
+
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+
+    box-shadow:
+        0 30px 100px rgba(0, 0, 0, .65),
+        0 0 45px rgba(166, 107, 255, .16);
+}
+
+.bienvenida-logo {
+    width: 66px;
+    height: 66px;
+
+    display: grid;
+    place-items: center;
+
+    margin: 0 auto 20px;
+
+    border-radius: 20px;
+
+    background: linear-gradient(
+        135deg,
+        var(--oro),
+        #9b59ff
+    );
+
+    color: #180e26;
+
+    font-size: 38px;
+
+    box-shadow: 0 0 35px rgba(166, 107, 255, .4);
+
+    animation: flotarLogo 4s ease-in-out infinite;
+}
+
+@keyframes flotarLogo {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-6px);
+    }
+}
+
+.bienvenida-etiqueta {
+    margin-bottom: 15px;
+
+    color: #c8a7ff;
+
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+.pausa h1 {
+    margin: 0;
+
+    color: white;
+
+    font-size: clamp(25px, 5vw, 43px);
+    font-weight: 900;
+
+    line-height: 1.15;
+    letter-spacing: 1px;
+}
+
+.pausa h1 span {
+    display: block;
+
+    color: var(--oro);
+
+    text-shadow: 0 0 25px rgba(255, 215, 120, .2);
+}
+
+.bienvenida-linea {
+    width: 75px;
+    height: 3px;
+
+    margin: 20px auto;
+
+    border-radius: 5px;
+
+    background: linear-gradient(
+        90deg,
+        var(--morado),
+        var(--oro)
+    );
+}
+
+.pausa p {
+    color: #d1c9df;
+
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.bienvenida-descripcion {
+    max-width: 500px;
+
+    margin: 0 auto 25px;
+
+    color: #d1c9df;
+
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+/* ============================================================
+   17. CARACTERÍSTICAS DE BIENVENIDA
+============================================================ */
+
+.bienvenida-caracteristicas {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+
+    gap: 10px;
+
+    margin: 25px 0;
+}
+
+.bienvenida-item {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+
+    padding: 15px 8px;
+
+    background: rgba(255, 255, 255, .045);
+
+    border: 1px solid rgba(255, 255, 255, .10);
+    border-radius: 13px;
+
+    transition:
+        transform var(--transicion),
+        border-color var(--transicion),
+        background var(--transicion);
+}
+
+.bienvenida-item:hover {
+    transform: translateY(-4px);
+
+    border-color: rgba(255, 215, 120, .38);
+
+    background: rgba(166, 107, 255, .10);
+}
+
+.bienvenida-item > span {
+    font-size: 25px;
+}
+
+.bienvenida-item strong {
+    color: var(--oro);
+    font-size: 12px;
+}
+
+.bienvenida-item small {
+    color: #aaa;
+    font-size: 9px;
+}
+
+/* ============================================================
+   18. BOTÓN INICIAR
+============================================================ */
+
+.boton-iniciar {
+    position: relative;
+    overflow: hidden;
+
+    width: 100%;
+    min-height: 54px;
+
+    padding: 14px;
+
+    color: white !important;
+
+    background: linear-gradient(
+        100deg,
+        #8850cc,
+        #56318c
+    ) !important;
+
+    border: 1px solid #d4b1ff !important;
+    border-radius: 13px;
+
+    font-size: 13px !important;
+    font-weight: 900;
+
+    letter-spacing: 1px;
+
+    box-shadow: 0 8px 30px rgba(155, 89, 255, .20);
+
+    transition: var(--transicion);
+}
+
+.boton-iniciar:hover {
+    transform: translateY(-3px);
+
+    box-shadow: 0 12px 35px rgba(155, 89, 255, .4);
+}
+
+.boton-iniciar::after {
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: -120%;
+
+    width: 70%;
+    height: 100%;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, .22),
+        transparent
+    );
+
+    transform: skewX(-25deg);
+    transition: left .6s ease;
+}
+
+.boton-iniciar:hover::after {
+    left: 150%;
+}
+
+.boton-iniciar span {
+    margin-right: 9px;
+}
+
+.bienvenida-pie {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    margin-top: 24px;
+    padding-top: 15px;
+
+    border-top: 1px solid rgba(255, 255, 255, .09);
+
+    color: #a99abf;
+
+    font-size: 8px;
+    letter-spacing: 1px;
+}
+
+/* ============================================================
+   19. DIÁLOGO CON PERSONAJES
+============================================================ */
+
+.dialogo-cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 10px;
+
+    padding-bottom: 14px;
+
+    border-bottom: 1px solid rgba(255, 215, 120, .25);
+}
+
+.dialogo-cabecera small {
+    color: var(--oro);
+
+    font-weight: 800;
+    letter-spacing: .5px;
+}
+
+.dialogo-cabecera span {
+    color: #aaa;
+    font-size: 12px;
+}
+
+.dialogo-etiqueta {
+    margin-bottom: 10px;
+
+    color: var(--oro);
+
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+.dialogo-cuerpo {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+
+    padding: 20px 0;
+}
+
+.npc-avatar {
+    flex-shrink: 0;
+
+    width: 65px;
+    min-width: 65px;
+    height: 65px;
+
+    display: grid;
+    place-items: center;
+
+    overflow: hidden;
+
+    border-radius: 18px;
+
+    background: linear-gradient(
+        135deg,
+        #9258d7,
+        #291646
+    );
+
+    border: 1px solid rgba(255, 215, 120, .4);
+
+    font-size: 32px;
+
+    box-shadow: 0 0 20px rgba(166, 107, 255, .2);
+}
+
+.npc-mensaje {
+    min-width: 0;
+
+    color: #eee;
+
+    line-height: 1.7;
+    font-size: 14px;
+
+    overflow-wrap: anywhere;
+}
+
+/* ============================================================
+   20. OPCIONES DE CONVERSACIÓN
+============================================================ */
+
+.npc-opciones {
+    display: grid;
+    gap: 10px;
+}
+
+.npc-opciones button,
+.producto-boton {
+    width: 100%;
+    min-height: 44px;
+
+    padding: 14px;
+
+    color: white;
+
+    background: linear-gradient(
+        135deg,
+        rgba(45, 29, 76, .95),
+        rgba(20, 13, 37, .95)
+    );
+
+    border: 1px solid rgba(255, 215, 120, .28);
+    border-radius: 12px;
+
+    text-align: left;
+
+    cursor: pointer;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    transition: var(--transicion);
+}
+
+.npc-opciones button:hover,
+.producto-boton:hover {
+    background: linear-gradient(
+        135deg,
+        #7041b9,
+        #362052
+    );
+
+    border-color: var(--oro);
+
+    transform: translateX(4px);
+
+    box-shadow: 0 5px 18px rgba(166, 107, 255, .18);
+}
+
+/* ============================================================
+   21. PRODUCTOS
+============================================================ */
+
+.producto {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 12px;
+
+    min-width: 0;
+
+    padding: 15px 0;
+
+    border-bottom: 1px solid rgba(255, 255, 255, .10);
+
+    transition: background .2s;
+}
+
+.producto > div:first-child {
+    min-width: 0;
+}
+
+.producto strong {
+    display: block;
+
+    color: #fff;
+
+    font-size: 14px;
+
+    overflow-wrap: anywhere;
+}
+
+.producto small {
+    display: block;
+
+    margin-top: 6px;
+
+    color: #aaa;
+
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.producto-icono {
+    margin: 15px 0;
+    font-size: 38px;
+}
+
+.precio {
+    color: var(--oro);
+
+    font-size: 14px;
+    font-weight: 900;
+
+    white-space: nowrap;
+
+    font-variant-numeric: tabular-nums;
+}
+
+.producto-precio-contenedor {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 12px;
+
+    padding: 15px;
+
+    background: rgba(255, 215, 120, .07);
+
+    border: 1px solid rgba(255, 215, 120, .2);
+    border-radius: 12px;
+}
+
+.producto-precio-contenedor > span {
+    color: #b9a8d3;
+
+    font-size: 10px;
+    font-weight: 900;
+}
+
+/* ============================================================
+   22. CANTIDADES
+============================================================ */
+
+.cantidad {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    flex-shrink: 0;
+}
+
+.cantidad button {
+    min-width: 38px;
+    min-height: 38px;
+
+    padding: 7px 12px;
+
+    color: white;
+
+    background: linear-gradient(
+        135deg,
+        #51347c,
+        #28183e
+    );
+
+    border: 1px solid rgba(255, 255, 255, .2);
+    border-radius: 8px;
+
+    cursor: pointer;
+
+    font-weight: bold;
+
+    transition: var(--transicion);
+}
+
+.cantidad button:hover {
+    background: #8050c5;
+    border-color: var(--oro);
+}
+
+/* ============================================================
+   23. TOTAL DEL CARRITO
+============================================================ */
+
+.total-carrito {
+    position: relative;
+    overflow: hidden;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 12px;
+
+    margin-top: 18px;
+    padding: 17px;
+
+    background: linear-gradient(
+        120deg,
+        rgba(112, 65, 185, .25),
+        rgba(255, 215, 120, .08)
+    );
+
+    border: 1px solid rgba(255, 215, 120, .35);
+    border-radius: 14px;
+
+    color: var(--oro);
+
+    font-size: 16px;
+    font-weight: 900;
+
+    font-variant-numeric: tabular-nums;
+}
+
+.total-carrito::before {
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: 3px;
+    height: 100%;
+
+    background: linear-gradient(
+        180deg,
+        var(--oro),
+        var(--morado)
+    );
+}
+
+.total-carrito small {
+    display: block;
+
+    margin-bottom: 4px;
+
+    color: #c8b5e4;
+
+    font-size: 9px;
+    letter-spacing: 1px;
+}
+
+.carrito-descripcion {
+    font-size: 12px !important;
+}
+
+/* ============================================================
+   24. AYUDA DE CONTROLES
+============================================================ */
+
+.ayuda {
+    position: fixed;
+
+    left: 16px;
+    bottom: 17px;
+
+    z-index: 12;
+
+    padding: 12px 16px;
+
+    color: #ddd;
+
+    background: rgba(12, 9, 25, .90);
+
+    border: 1px solid rgba(255, 215, 120, .2);
+    border-radius: 13px;
+
+    font-size: 11px;
+    line-height: 1.9;
+
+    pointer-events: none;
+
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+
+    box-shadow: 0 8px 25px rgba(0, 0, 0, .3);
+}
+
+.ayuda-titulo {
+    margin-bottom: 8px;
+
+    color: var(--oro);
+
+    font-weight: 900;
+    letter-spacing: .8px;
+}
+
+.ayuda-linea {
+    display: flex;
+    justify-content: space-between;
+
+    gap: 20px;
+}
+
+.ayuda-linea span {
+    color: #aaa;
+}
+
+.ayuda b,
+.ayuda-linea b {
+    color: var(--oro);
+}
+
+/* ============================================================
+   25. CONTROLES MÓVILES
+============================================================ */
+
+.controles-movil {
+    position: fixed;
+
+    z-index: 35;
+
+    bottom: max(15px, env(safe-area-inset-bottom));
+    left: max(12px, env(safe-area-inset-left));
+
+    display: none;
+
+    pointer-events: auto;
+}
+
+.joystick {
+    display: grid;
+
+    grid-template-columns: repeat(3, 45px);
+    grid-template-rows: repeat(3, 45px);
+
+    gap: 5px;
+}
+
+.joystick button,
+.movil-acciones button {
+    min-width: 42px;
+    min-height: 42px;
+
+    color: white;
+
+    background: rgba(15, 10, 30, .94);
+
+    border: 1px solid rgba(255, 215, 120, .7);
+    border-radius: 12px;
+
+    font-size: 18px;
+
+    cursor: pointer;
+
+    touch-action: none;
+
+    user-select: none;
+    -webkit-user-select: none;
+
+    box-shadow:
+        0 5px 15px rgba(0, 0, 0, .3),
+        inset 0 1px rgba(255, 255, 255, .08);
+
+    transition: var(--transicion);
+}
+
+.joystick button:active,
+.movil-acciones button:active {
+    background: #7541c4;
+    transform: scale(.94);
+}
+
+.movil-acciones {
+    display: flex;
+    flex-wrap: wrap;
+
+    gap: 6px;
+
+    margin-top: 7px;
+}
+
+.movil-acciones button {
+    padding: 11px;
+
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.movil-titulo {
+    margin-bottom: 6px;
+
+    color: var(--oro);
+
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+/* ============================================================
+   26. NOTIFICACIONES
+============================================================ */
+
+#notificacion {
+    position: fixed;
+
+    top: 95px;
+    left: 50%;
+
+    z-index: 100;
+
+    transform: translateX(-50%);
+
+    display: none;
+
+    width: max-content;
+    max-width: min(90vw, 480px);
+
+    padding: 13px 21px;
+
+    color: white;
+
+    background: linear-gradient(
+        135deg,
+        #382052,
+        #171024
+    );
+
+    border: 1px solid var(--oro);
+    border-radius: 13px;
+
+    text-align: center;
+
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
+
+    box-shadow:
+        0 10px 35px rgba(0, 0, 0, .45),
+        0 0 20px rgba(255, 215, 120, .12);
+
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+}
+
+/* ============================================================
+   27. MENSAJE DE ACCIÓN
+============================================================ */
+
+#mensajeAccion {
+    position: fixed;
+
+    left: 50%;
+    bottom: 115px;
+
+    z-index: 1000;
+
+    display: none;
+
+    width: max-content;
+    min-width: 230px;
+    max-width: min(90vw, 420px);
+
+    padding: 13px 22px;
+
+    transform: translateX(-50%);
+
+    color: #fff;
+
+    background: linear-gradient(
+        135deg,
+        rgba(18, 20, 35, .97),
+        rgba(44, 27, 67, .97)
+    );
+
+    border: 1px solid rgba(245, 199, 94, .75);
+    border-radius: 14px;
+
+    text-align: center;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
+
+    pointer-events: none;
+
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+
+    box-shadow:
+        0 8px 30px rgba(0, 0, 0, .35),
+        0 0 18px rgba(245, 199, 94, .15);
+}
+
+#mensajeAccion::before {
+    content: "E";
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 25px;
+    height: 25px;
+
+    margin-right: 10px;
+
+    color: #171717;
+
+    background: var(--oro);
+
+    border-radius: 7px;
+
+    font-weight: 900;
+    vertical-align: middle;
+}
+
+#mensajeAccion.interaccion-activa {
+    animation: pulsoInteraccion 1.8s ease-in-out infinite;
+}
+
+@keyframes pulsoInteraccion {
+    0%, 100% {
+        box-shadow: 0 8px 30px rgba(0, 0, 0, .35);
+    }
+
+    50% {
+        box-shadow:
+            0 8px 30px rgba(0, 0, 0, .35),
+            0 0 22px rgba(245, 199, 94, .35);
+    }
+}
+
+/* ============================================================
+   28. ANIMACIÓN DE PANELES
+============================================================ */
+
+@keyframes brilloOro {
+    0%, 100% {
+        box-shadow: 0 0 10px rgba(255, 215, 120, .12);
+    }
+
+    50% {
+        box-shadow: 0 0 24px rgba(255, 215, 120, .30);
+    }
+}
+
+@keyframes entradaPanel {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -47%);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%);
+    }
+}
+
+/* JavaScript debe asignar display:block al abrir */
+
+.panel[style*="display: block"] {
+    animation: entradaPanel .25s ease;
+}
+
+/* ============================================================
+   29. EFECTOS GENERALES DE CRISTAL
+============================================================ */
+
+.brand,
+.info-zona,
+.minimapa,
+.ayuda,
+.interaccion,
+.panel,
+.pausa-contenido,
+#notificacion {
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+}
+
+/* ============================================================
+   30. RESPONSIVE TABLET
+============================================================ */
+
+@media (max-width: 900px) {
+
+    .topbar {
+        top: 10px;
+        left: 10px;
+        right: 10px;
+
+        gap: 8px;
+    }
+
+    .brand {
+        max-width: 48vw;
+        padding: 10px 13px;
+    }
+
+    .brand strong {
+        font-size: 13px;
+    }
+
+    .hud-buttons {
+        gap: 5px;
+    }
+
+    .hud button {
+        padding: 9px 10px;
+        font-size: 10px;
+    }
+
+    .info-zona {
+        top: 78px;
+        left: 10px;
+
+        padding: 10px 12px;
+    }
+
+    .minimapa {
+        width: 125px;
+        height: 125px;
+    }
+
+    .panel {
+        max-height: 88vh;
+        max-height: 88dvh;
+    }
+}
+
+/* ============================================================
+   31. RESPONSIVE MÓVILES
+============================================================ */
+
+@media (max-width: 700px) {
+
+    .controles-movil {
+        display: block;
+    }
+
+    .ayuda {
+        display: none;
+    }
+
+    .topbar {
+        align-items: flex-start;
+    }
+
+    .brand {
+        max-width: 48%;
+
+        gap: 7px;
+
+        padding: 9px 11px;
+    }
+
+    .brand-icono {
+        width: 30px;
+        height: 30px;
+
+        font-size: 19px;
+    }
+
+    .brand strong {
+        font-size: 12px;
+    }
+
+    .brand small {
+        font-size: 8px;
+        letter-spacing: .7px;
+    }
+
+    .hud-buttons {
+        max-width: 55%;
+
+        gap: 5px;
+    }
+
+    .hud button {
+        min-height: 34px;
+
+        padding: 8px 9px;
+
+        font-size: 9px;
+        border-radius: 8px;
+    }
+
+    .info-zona {
+        top: 75px;
+        left: 10px;
+
+        min-width: 165px;
+        max-width: 68%;
+
+        padding: 9px 11px;
+    }
+
+    .info-zona strong {
+        font-size: 11px;
+    }
+
+    .info-zona small {
+        font-size: 9px;
+    }
+
+    .zona-icono {
+        font-size: 19px;
+    }
+
+    .interaccion {
+        bottom: 145px;
+
+        min-width: 0;
+        max-width: 82vw;
+
+        padding: 12px 15px;
+
+        font-size: 12px;
+    }
+
+    .minimapa {
+        width: 105px;
+        height: 105px;
+
+        right: max(9px, env(safe-area-inset-right));
+        bottom: max(10px, env(safe-area-inset-bottom));
+
+        border-radius: 13px;
+
+        padding-top: 22px;
+    }
+
+    .panel {
+        width: calc(100% - 20px);
+
+        max-height: 84vh;
+        max-height: 84dvh;
+
+        padding: 22px 17px;
+
+        border-radius: 18px;
+    }
+
+    .panel h2 {
+        font-size: 19px;
+        padding-right: 30px;
+    }
+
+    .panel p {
+        font-size: 13px;
+    }
+
+    .dialogo-cuerpo {
+        gap: 10px;
+    }
+
+    .npc-avatar {
+        width: 52px;
+        min-width: 52px;
+        height: 52px;
+
+        font-size: 25px;
+    }
+
+    .npc-mensaje {
+        font-size: 13px;
+    }
+
+    .producto {
+        gap: 8px;
+        padding: 12px 0;
+    }
+
+    .producto strong {
+        font-size: 12px;
+    }
+
+    .producto small {
+        font-size: 10px;
+    }
+
+    .precio {
+        font-size: 12px;
+    }
+
+    .pausa-contenido {
+        padding: 30px 18px;
+    }
+
+    .bienvenida-etiqueta {
+        font-size: 8px;
+    }
+
+    .bienvenida-caracteristicas {
+        gap: 6px;
+    }
+
+    .bienvenida-item {
+        padding: 12px 4px;
+    }
+
+    .bienvenida-item small {
+        font-size: 8px;
+    }
+
+    .bienvenida-pie {
+        justify-content: center;
+        text-align: center;
+    }
+
+    #notificacion {
+        top: 80px;
+
+        padding: 11px 14px;
+
+        font-size: 11px;
+    }
+
+    #mensajeAccion {
+        bottom: 145px;
+
+        max-width: 82vw;
+
+        padding: 11px 15px;
+
+        font-size: 12px;
+    }
+}
+
+/* ============================================================
+   32. MÓVILES PEQUEÑOS
+============================================================ */
+
+@media (max-width: 380px) {
+
+    .brand {
+        max-width: 43%;
+        padding: 8px;
+    }
+
+    .brand-icono {
+        width: 26px;
+        height: 26px;
+        font-size: 16px;
+    }
+
+    .brand strong {
+        font-size: 10px;
+    }
+
+    .brand small {
+        font-size: 7px;
+    }
+
+    .hud-buttons {
+        max-width: 57%;
+    }
+
+    .hud button {
+        padding: 7px;
+        font-size: 8px;
+    }
+
+    .joystick {
+        grid-template-columns: repeat(3, 39px);
+        grid-template-rows: repeat(3, 39px);
+
+        gap: 3px;
+    }
+
+    .minimapa {
+        width: 90px;
+        height: 90px;
+    }
+
+    .bienvenida-caracteristicas {
+        grid-template-columns: 1fr;
+    }
+
+    .bienvenida-item {
+        display: grid;
+
+        grid-template-columns: 35px 1fr;
+
+        justify-items: start;
+        align-items: center;
+
+        text-align: left;
+    }
+
+    .bienvenida-item small {
+        grid-column: 2;
+    }
+
+    .producto {
+        flex-wrap: wrap;
+    }
+}
+
+/* ============================================================
+   33. PANTALLAS DE POCA ALTURA
+============================================================ */
+
+@media (max-height: 500px) {
+
+    .topbar {
+        top: 6px;
+    }
+
+    .brand {
+        padding: 7px 10px;
+    }
+
+    .info-zona {
+        top: 65px;
+    }
+
+    .minimapa {
+        width: 85px;
+        height: 85px;
+    }
+
+    .panel {
+        max-height: 92vh;
+        max-height: 92dvh;
+
+        padding: 15px;
+    }
+
+    .interaccion {
+        bottom: 65px;
+    }
+
+    .controles-movil {
+        bottom: 5px;
+    }
+
+    .pausa-contenido {
+        padding: 20px;
+    }
+
+    .bienvenida-logo {
+        width: 45px;
+        height: 45px;
+
+        margin-bottom: 10px;
+
+        font-size: 27px;
+    }
+
+    .bienvenida-caracteristicas {
+        margin: 12px 0;
+    }
+
+    .bienvenida-item {
+        padding: 8px;
+    }
+
+    #mensajeAccion {
+        bottom: 70px;
+    }
+}
+
+/* ============================================================
+   34. DISPOSITIVOS TÁCTILES
+============================================================ */
+
+@media (hover: none) and (pointer: coarse) {
+
+    .hud button:hover,
+    .action-button:hover,
+    .ui-button:hover,
+    .npc-opciones button:hover,
+    .producto-boton:hover {
+        transform: none;
+    }
+
+    button {
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .panel {
+        overscroll-behavior-y: contain;
+    }
+}
+
+/* ============================================================
+   35. ACCESIBILIDAD Y REDUCCIÓN DE MOVIMIENTO
+============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+
+        transition-duration: .01ms !important;
+
+        scroll-behavior: auto !important;
+    }
+}
+
+/* ============================================================
+   36. COMPATIBILIDAD DE NAVEGADORES
+============================================================ */
+
+@supports not (backdrop-filter: blur(10px)) {
+
+    .brand,
+    .info-zona,
+    .minimapa,
+    .ayuda,
+    .interaccion,
+    .panel,
+    .pausa-contenido,
+    #notificacion {
+        background-color: #100c20;
+    }
+}
+
+@media (forced-colors: active) {
+
+    .panel,
+    .brand,
+    .info-zona,
+    .minimapa,
+    button {
+        border: 1px solid CanvasText;
+    }
+}
+
+/* ============================================================
+   FIN DE ESTILOS
+   CENTRO COMERCIAL DIGITAL ANDREY
+============================================================ */
+</style>
+
+</head>
+
+<body>
+
+<!-- =========================================================
+     CENTRO COMERCIAL DIGITAL ANDREY
+     CIUDAD COMERCIAL 3D · POPAYÁN
+========================================================= -->
+
+<!-- ESCENARIO PRINCIPAL -->
+<canvas id="ciudad3d"></canvas>
+
+<!-- CAPA VISUAL DECORATIVA -->
+<div class="ciudad-overlay" aria-hidden="true">
+    <div class="luz-ciudad luz-uno"></div>
+    <div class="luz-ciudad luz-dos"></div>
+    <div class="lineas-ciudad"></div>
+</div>
+
+<!-- =========================================================
+     BARRA SUPERIOR
+========================================================= -->
+
+<div class="hud topbar">
+
+    <div class="brand">
+
+        <div class="brand-icono">✦</div>
+
+        <div class="brand-texto">
+            <strong>DIGITAL ANDREY</strong>
+            <small>CIUDAD COMERCIAL 3D · POPAYÁN, COLOMBIA</small>
+        </div>
+
+    </div>
+
+    <div class="hud-buttons">
+
+        <button id="btnCamara" title="Cambiar perspectiva">
+            <span>👁</span>
+            <span>Primera persona</span>
+        </button>
+
+        <button id="btnCarrito" title="Consultar carrito">
+            <span>🛒</span>
+            <span>Carrito (0)</span>
+        </button>
+
+        <button id="btnPausa" title="Pausar recorrido">
+            <span>Ⅱ</span>
+            <span>Pausar</span>
+        </button>
+
+        <button id="btnFullscreen" title="Pantalla completa">
+            ⛶
+        </button>
+
+    </div>
+
+</div>
+
+<!-- =========================================================
+     INFORMACIÓN DE LA ZONA
+========================================================= -->
+
+<div class="info-zona">
+
+    <div class="zona-icono">📍</div>
+
+    <div class="zona-contenido">
+        <span class="zona-etiqueta">UBICACIÓN ACTUAL</span>
+
+        <strong id="zonaNombre">
+            Centro histórico de Popayán
+        </strong>
+
+        <small id="zonaDetalle">
+            Explora la ciudad comercial
+        </small>
+    </div>
+
+    <div class="zona-indicador"></div>
+
+</div>
+
+<!-- =========================================================
+     MENSAJE DE INTERACCIÓN
+========================================================= -->
+
+<div class="interaccion" id="mensajeAccion">
+
+    <div class="interaccion-icono">✦</div>
+
+    <div class="interaccion-contenido">
+
+        <strong>Presiona E o X</strong>
+
+        <div id="accionTexto">
+            Interactuar con establecimiento
+        </div>
+
+    </div>
+
+</div>
+
+<!-- PUNTO DE MIRA -->
+<div class="reticula"></div>
+
+<!-- =========================================================
+     MINIMAPA
+========================================================= -->
+
+<div class="minimapa">
+
+    <div class="minimapa-titulo">
+        <span>◉</span>
+        MAPA DE LA CIUDAD
+    </div>
+
+    <canvas id="mapa" width="150" height="150"></canvas>
+
+    <div class="minimapa-pie">
+        <span>✦ DIGITAL ANDREY</span>
+    </div>
+
+</div>
+
+<!-- =========================================================
+     AYUDA DE NAVEGACIÓN
+========================================================= -->
+
+<div class="ayuda">
+
+    <div class="ayuda-titulo">
+        <span>⌨</span>
+        CONTROLES DEL RECORRIDO
+    </div>
+
+    <div class="ayuda-linea">
+        <b>WASD / Flechas</b>
+        <span>Caminar</span>
+    </div>
+
+    <div class="ayuda-linea">
+        <b>E / X</b>
+        <span>Interactuar</span>
+    </div>
+
+    <div class="ayuda-linea">
+        <b>Z / Espacio</b>
+        <span>Saltar</span>
+    </div>
+
+    <div class="ayuda-linea">
+        <b>C</b>
+        <span>Agacharse</span>
+    </div>
+
+    <div class="ayuda-linea">
+        <b>V</b>
+        <span>Cambiar cámara</span>
+    </div>
+
+    <div class="ayuda-linea">
+        <b>Mouse</b>
+        <span>Mirar alrededor</span>
+    </div>
+
+    <div class="ayuda-linea">
+        <b>ESC</b>
+        <span>Pausar</span>
+    </div>
+
+</div>
+
+<!-- =========================================================
+     CONTROLES PARA CELULARES
+========================================================= -->
+
+<div class="controles-movil">
+
+    <div class="movil-titulo">
+        CONTROLES TÁCTILES
+    </div>
+
+    <div class="joystick">
+
+        <span></span>
+
+        <button data-move="forward" aria-label="Avanzar">
+            ▲
+        </button>
+
+        <span></span>
+
+        <button data-move="left" aria-label="Izquierda">
+            ◀
+        </button>
+
+        <button data-move="backward" aria-label="Retroceder">
+            ▼
+        </button>
+
+        <button data-move="right" aria-label="Derecha">
+            ▶
+        </button>
+
+        <span></span>
+        <span></span>
+        <span></span>
+
+    </div>
+
+    <div class="movil-acciones">
+
+        <button id="movilSaltar">
+            <span>↑</span>
+            SALTAR
+        </button>
+
+        <button id="movilInteractuar">
+            <span>✦</span>
+            USAR
+        </button>
+
+        <button id="movilCamara">
+            <span>◉</span>
+            CÁMARA
+        </button>
+
+    </div>
+
+</div>
+
+<!-- =========================================================
+     PANEL DE ESTABLECIMIENTO
+========================================================= -->
+
+<div class="panel panel-negocio" id="panelNegocio">
+
+    <div class="panel-decoracion"></div>
+
+    <button class="cerrar" data-close="panelNegocio" aria-label="Cerrar">
+        ×
+    </button>
+
+    <div class="panel-etiqueta">
+        <span>✦</span>
+        CIUDAD COMERCIAL ANDREY
+    </div>
+
+    <h2 id="panelTitulo"></h2>
+
+    <div class="panel-separador"></div>
+
+    <div class="panel-categoria">
+        <span>◈</span>
+        <strong id="panelCategoria"></strong>
+    </div>
+
+    <p id="panelDescripcion"></p>
+
+    <div class="panel-botones">
+
+        <button class="action-button boton-principal" id="panelEntrar">
+            <span>🏬</span>
+            Entrar al establecimiento
+        </button>
+
+        <button class="action-button boton-secundario" id="panelContinuar">
+            Continuar explorando
+        </button>
+
+    </div>
+
+</div>
+
+<!-- =========================================================
+     PANEL DE DIÁLOGO CON PERSONAJES
+========================================================= -->
+
+<div class="panel panel-dialogo" id="dialogoNPC">
+
+    <div class="dialogo-cabecera">
+
+        <div>
+
+            <small>✦ CIUDAD COMERCIAL ANDREY</small>
+
+            <h2 id="npcNombre"></h2>
+
+            <span id="npcRol"></span>
+
+        </div>
+
+        <button class="cerrar" data-close="dialogoNPC" aria-label="Cerrar">
+            ×
+        </button>
+
+    </div>
+
+    <div class="dialogo-cuerpo">
+
+        <div class="npc-avatar" id="npcAvatar">
+            👨
+        </div>
+
+        <div class="npc-mensaje" id="npcMensaje"></div>
+
+    </div>
+
+    <div class="dialogo-etiqueta">
+        ¿EN QUÉ PODEMOS AYUDARTE?
+    </div>
+
+    <div class="npc-opciones" id="npcOpciones"></div>
+
+</div>
+
+<!-- =========================================================
+     PANEL DE PRODUCTO
+========================================================= -->
+
+<div class="panel panel-producto" id="panelProducto">
+
+    <button class="cerrar" data-close="panelProducto" aria-label="Cerrar">
+        ×
+    </button>
+
+    <div class="panel-etiqueta">
+        <span>✦</span>
+        PRODUCTO DISPONIBLE
+    </div>
+
+    <div class="producto-icono">🛍️</div>
+
+    <h2 id="productoNombre"></h2>
+
+    <p id="productoDescripcion"></p>
+
+    <div class="producto-precio-contenedor">
+        <span>PRECIO</span>
+        <div class="precio" id="productoPrecio"></div>
+    </div>
+
+    <div class="panel-botones">
+
+        <button class="action-button boton-principal" id="productoAgregar">
+            🛒 Agregar al carrito
+        </button>
+
+        <button class="action-button boton-secundario" id="productoCerrar">
+            Continuar explorando
+        </button>
+
+    </div>
+
+</div>
+
+<!-- =========================================================
+     PANEL DE CARRITO
+========================================================= -->
+
+<div class="panel panel-carrito" id="panelCarrito">
+
+    <button class="cerrar" data-close="panelCarrito" aria-label="Cerrar">
+        ×
+    </button>
+
+    <div class="panel-etiqueta">
+        <span>✦</span>
+        TU EXPERIENCIA DE COMPRA
+    </div>
+
+    <h2>🛒 Tu carrito virtual</h2>
+
+    <p class="carrito-descripcion">
+        Consulta los productos que has seleccionado en nuestra ciudad comercial.
+    </p>
+
+    <div id="carritoContenido"></div>
+
+    <div class="total-carrito">
+
+        <span>
+            <small>TOTAL DE TU COMPRA</small>
+            TOTAL
+        </span>
+
+        <span id="carritoTotal">$0</span>
+
+    </div>
+
+    <div class="panel-botones">
+
+        <button class="action-button boton-principal" id="comprar">
+            ✓ Simular compra
+        </button>
+
+        <button class="action-button boton-secundario" id="vaciarCarrito">
+            Vaciar carrito
+        </button>
+
+    </div>
+
+</div>
+
+<!-- =========================================================
+     PANTALLA DE BIENVENIDA
+========================================================= -->
+
+<div class="pausa" id="pantallaPausa">
+
+    <div class="pausa-fondo">
+
+        <div class="pausa-luz pausa-luz-uno"></div>
+        <div class="pausa-luz pausa-luz-dos"></div>
+
+    </div>
+
+    <div class="pausa-contenido">
+
+        <div class="bienvenida-logo">
+            <span>✦</span>
+        </div>
+
+        <div class="bienvenida-etiqueta">
+            UNA NUEVA FORMA DE EXPLORAR EL COMERCIO
+        </div>
+
+        <h1>
+            CIUDAD COMERCIAL
+            <span>ANDREY 2.0</span>
+        </h1>
+
+        <div class="bienvenida-linea"></div>
+
+        <p class="bienvenida-descripcion">
+            Descubre una ciudad comercial virtual inspirada en Popayán,
+            donde la tecnología, los negocios y las oportunidades se encuentran.
+        </p>
+
+        <div class="bienvenida-caracteristicas">
+
+            <div class="bienvenida-item">
+                <span>🏬</span>
+                <strong>Negocios</strong>
+                <small>Explora establecimientos</small>
+            </div>
+
+            <div class="bienvenida-item">
+                <span>🛍️</span>
+                <strong>Compras</strong>
+                <small>Conoce productos</small>
+            </div>
+
+            <div class="bienvenida-item">
+                <span>🌐</span>
+                <strong>Tecnología</strong>
+                <small>Vive la experiencia 3D</small>
+            </div>
+
+        </div>
+
+        <button class="action-button boton-iniciar" id="btnIniciar">
+            <span>▶</span>
+            COMENZAR RECORRIDO
+        </button>
+
+        <div class="bienvenida-pie">
+            <span>POPAYÁN · COLOMBIA</span>
+            <span>TECNOLOGÍA · COMERCIO · INNOVACIÓN</span>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- =========================================================
+     NOTIFICACIONES
+========================================================= -->
+
+<div id="notificacion" role="status" aria-live="polite"></div>
+</body>
+
+
+<script>
+window.NEGOCIOS = <?php echo json_encode(
+    $negocios,
+    JSON_UNESCAPED_UNICODE |
+    JSON_UNESCAPED_SLASHES |
+    JSON_HEX_TAG |
+    JSON_HEX_APOS |
+    JSON_HEX_AMP |
+    JSON_HEX_QUOT
+); ?>;
+</script>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+/* =========================================================
+   1. CONFIGURACIÓN GENERAL OPTIMIZADA
+========================================================= */
+
+const $ = id => document.getElementById(id);
+
+const conectar = (id, evento, funcion) => {
+    const elemento = $(id);
+    if (elemento) elemento.addEventListener(evento, funcion);
+};
+
+const canvas = $('ciudad3d');
+
+if (!canvas) {
+    throw new Error('No se encontró el canvas #ciudad3d.');
+}
+
+const NEGOCIOS = Array.isArray(window.NEGOCIOS)
+    ? window.NEGOCIOS.filter(n => n && typeof n === 'object')
+    : [];
+
+NEGOCIOS.forEach((negocio, index) => {
+    negocio.nombre = String(negocio.nombre || `Negocio ${index + 1}`);
+    negocio.categoria = String(negocio.categoria || 'Comercio');
+    negocio.descripcion = String(negocio.descripcion || '');
+    negocio.productos = Array.isArray(negocio.productos)
+        ? negocio.productos
+        : [];
+});
+
+if (!NEGOCIOS.length) {
+    console.warn('No hay negocios registrados en window.NEGOCIOS.');
+}
+
+let renderer;
+
+try {
+    renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: true,
+        alpha: false,
+        powerPreference: 'high-performance'
+    });
+} catch (error) {
+    console.error('No fue posible iniciar WebGL:', error);
+    mostrarAviso('Tu navegador no pudo iniciar la ciudad 3D.');
+    throw error;
+}
+
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+renderer.setSize(window.innerWidth, window.innerHeight);
+
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+
+const scene = new THREE.Scene();
+
+scene.background = new THREE.Color(0x171326);
+scene.fog = new THREE.Fog(0x171326, 90, 260);
+
+const camera = new THREE.PerspectiveCamera(
+    72,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    600
+);
+
+const reloj = new THREE.Clock();
+
+const mundo = new THREE.Group();
+scene.add(mundo);
+
+/* =========================================================
+   2. ESTADO DEL JUEGO
+========================================================= */
+
+const obstaculos = [];
+const meshesColision = [];
+const tiendas = [];
+const npcs = [];
+const productos3D = [];
+const carrito = new Map();
+
+let dentroTienda = false;
+let tiendaActual = null;
+let camaraTercera = false;
+let pausa = true;
+
+let dialogoAbierto = false;
+let saltando = false;
+let velocidadVertical = 0;
+let agachado = false;
+
+let npcActual = null;
+let productoActual = null;
+let productoActualTienda = null;
+
+let notificacionTimer = null;
+let posicionExteriorGuardada = null;
+
+let interiorActual = null;
+let colisionesInterior = [];
+
+let mouseActivo = false;
+let toqueAnterior = null;
+let animacionActiva = true;
+
+const jugador = {
+    posicion: new THREE.Vector3(0, 1.7, 18),
+    radio: 0.38,
+    velocidad: 6.5,
+    altura: 1.7,
+    yaw: Math.PI,
+    pitch: 0
+};
+
+const teclas = {};
+
+const movimientoMovil = {
+    forward: false,
+    backward: false,
+    left: false,
+    right: false
+};
+
+/* =========================================================
+   3. DISTRIBUCIÓN DE NEGOCIOS
+========================================================= */
+
+const COLUMNAS = 4;
+const SEPARACION_X = 17;
+const SEPARACION_Z = 19;
+
+const TOTAL_FILAS = Math.max(
+    1,
+    Math.ceil(NEGOCIOS.length / COLUMNAS)
+);
+
+const TOTAL_COLUMNAS = Math.min(
+    COLUMNAS,
+    Math.max(NEGOCIOS.length, 1)
+);
+
+const ANCHO_CIUDAD = Math.max(
+    150,
+    TOTAL_COLUMNAS * SEPARACION_X + 55
+);
+
+const PROFUNDIDAD_CIUDAD = Math.max(
+    150,
+    TOTAL_FILAS * SEPARACION_Z + 100
+);
+
+const LIMITE_X = ANCHO_CIUDAD / 2 - 8;
+const LIMITE_Z_MIN = -48;
+const LIMITE_Z_MAX = -30 + (TOTAL_FILAS - 1) * SEPARACION_Z + 28;
+
+const centroZ = (LIMITE_Z_MIN + LIMITE_Z_MAX) / 2;
+
+function posicionNegocio(indice) {
+
+    const columna = indice % COLUMNAS;
+    const fila = Math.floor(indice / COLUMNAS);
+
+    const x = (
+        columna - (TOTAL_COLUMNAS - 1) / 2
+    ) * SEPARACION_X;
+
+    const z = -30 + fila * SEPARACION_Z;
+
+    return { x, z };
+}
+
+/* =========================================================
+   4. ILUMINACIÓN
+========================================================= */
+
+const luzAmbiente = new THREE.HemisphereLight(
+    0xe7ddff,
+    0x40364e,
+    2
+);
+
+scene.add(luzAmbiente);
+
+const sol = new THREE.DirectionalLight(
+    0xffe5b0,
+    2.5
+);
+
+sol.position.set(-35, 55, 25);
+sol.castShadow = true;
+
+sol.shadow.mapSize.set(2048, 2048);
+
+sol.shadow.camera.left = -100;
+sol.shadow.camera.right = 100;
+sol.shadow.camera.top = 100;
+sol.shadow.camera.bottom = -100;
+
+sol.shadow.camera.near = 1;
+sol.shadow.camera.far = 300;
+sol.shadow.bias = -0.0003;
+
+scene.add(sol);
+
+const luzRelleno = new THREE.PointLight(
+    0xa66bff,
+    35,
+    110
+);
+
+luzRelleno.position.set(0, 15, -20);
+scene.add(luzRelleno);
+
+/* =========================================================
+   5. MATERIALES Y GEOMETRÍA
+========================================================= */
+
+function material(color, roughness = 0.85, metalness = 0.05) {
+
+    return new THREE.MeshStandardMaterial({
+        color,
+        roughness,
+        metalness
+    });
+}
+
+function caja(
+    grupo,
+    x,
+    y,
+    z,
+    ancho,
+    alto,
+    profundidad,
+    color,
+    collider = false,
+    lista = obstaculos
+) {
+
+    const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(ancho, alto, profundidad),
+        material(color)
+    );
+
+    mesh.position.set(x, y, z);
+
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+
+    grupo.add(mesh);
+
+    if (collider) {
+
+        grupo.updateWorldMatrix(true, false);
+
+        const centro = new THREE.Vector3(x, y, z);
+        grupo.localToWorld(centro);
+
+        const cajaColision = {
+            minX: centro.x - ancho / 2,
+            maxX: centro.x + ancho / 2,
+            minZ: centro.z - profundidad / 2,
+            maxZ: centro.z + profundidad / 2
+        };
+
+        lista.push(cajaColision);
+
+        mesh.userData.esInterior = lista !== obstaculos;
+        mesh.userData.cajaColision = cajaColision;
+
+        meshesColision.push(mesh);
+    }
+
+    return mesh;
+}
+
+function texto3D(texto, color = '#ffffff', escala = 1) {
+
+    const c = document.createElement('canvas');
+
+    c.width = 512;
+    c.height = 128;
+
+    const ctx = c.getContext('2d');
+
+    ctx.fillStyle = 'rgba(10,8,20,.94)';
+    ctx.fillRect(0, 0, 512, 128);
+
+    ctx.strokeStyle = '#d8ad55';
+    ctx.lineWidth = 5;
+    ctx.strokeRect(5, 5, 502, 118);
+
+    ctx.font = 'bold 34px Arial';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = color;
+
+    ctx.fillText(
+        String(texto || '').substring(0, 38),
+        256,
+        64,
+        475
+    );
+
+    const textura = new THREE.CanvasTexture(c);
+    textura.colorSpace = THREE.SRGBColorSpace;
+
+    const sprite = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+            map: textura,
+            transparent: true,
+            depthWrite: false
+        })
+    );
+
+    sprite.scale.set(escala * 5, escala * 1.25, 1);
+
+    return sprite;
+}
+
+function mostrarAviso(texto) {
+
+    const notificacion = $('notificacion');
+
+    if (!notificacion) return;
+
+    notificacion.textContent = texto;
+    notificacion.style.display = 'block';
+
+    clearTimeout(notificacionTimer);
+
+    notificacionTimer = setTimeout(() => {
+        notificacion.style.display = 'none';
+    }, 2800);
+}
+
+function moneda(valor) {
+
+    return new Intl.NumberFormat('es-CO', {
+        style: 'currency',
+        currency: 'COP',
+        maximumFractionDigits: 0
+    }).format(Number(valor) || 0);
+}
+
+/* =========================================================
+   6. TERRENO Y CALLES
+========================================================= */
+
+const terreno = new THREE.Mesh(
+    new THREE.PlaneGeometry(
+        ANCHO_CIUDAD,
+        PROFUNDIDAD_CIUDAD
+    ),
+    material(0x657d5c)
+);
+
+terreno.rotation.x = -Math.PI / 2;
+terreno.position.z = centroZ;
+terreno.receiveShadow = true;
+
+mundo.add(terreno);
+
+function calle(x, z, ancho, largo) {
+
+    const m = new THREE.Mesh(
+        new THREE.PlaneGeometry(ancho, largo),
+        material(0x343641, 0.95)
+    );
+
+    m.rotation.x = -Math.PI / 2;
+    m.position.set(x, 0.025, z);
+    m.receiveShadow = true;
+
+    mundo.add(m);
+
+    return m;
+}
+
+// Avenida principal
+calle(0, centroZ, 14, PROFUNDIDAD_CIUDAD);
+
+// Calles de cada sector comercial
+for (let fila = 0; fila < TOTAL_FILAS; fila++) {
+
+    const z = -30 + fila * SEPARACION_Z + 10;
+
+    calle(
+        0,
+        z,
+        ANCHO_CIUDAD - 15,
+        9
+    );
+}
+
+// Calles laterales
+calle(
+    -ANCHO_CIUDAD / 2 + 8,
+    centroZ,
+    8,
+    PROFUNDIDAD_CIUDAD
+);
+
+calle(
+    ANCHO_CIUDAD / 2 - 8,
+    centroZ,
+    8,
+    PROFUNDIDAD_CIUDAD
+);
+
+// Señalización central
+for (
+    let z = LIMITE_Z_MIN;
+    z < LIMITE_Z_MAX;
+    z += 5
+) {
+
+    caja(
+        mundo,
+        0,
+        0.045,
+        z,
+        0.18,
+        0.02,
+        2.2,
+        0xe6d7a8
+    );
+}
+
+/* =========================================================
+   7. ÁRBOLES Y PARQUE
+========================================================= */
+
+function crearArbol(x, z) {
+
+    const tronco = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.18, 0.28, 2.4, 8),
+        material(0x70452c)
+    );
+
+    tronco.position.set(x, 1.2, z);
+    tronco.castShadow = true;
+
+    mundo.add(tronco);
+
+    const copa = new THREE.Mesh(
+        new THREE.SphereGeometry(1.6, 12, 10),
+        material(0x347b45)
+    );
+
+    copa.position.set(x, 3.2, z);
+    copa.castShadow = true;
+    copa.receiveShadow = true;
+
+    mundo.add(copa);
+}
+
+const parqueX = -ANCHO_CIUDAD / 2 + 19;
+const parqueZ = 12;
+
+const parque = new THREE.Mesh(
+    new THREE.PlaneGeometry(20, 20),
+    material(0x4e8753)
+);
+
+parque.rotation.x = -Math.PI / 2;
+parque.position.set(parqueX, 0.06, parqueZ);
+
+mundo.add(parque);
+
+for (let i = 0; i < 12; i++) {
+
+    const angulo = Math.PI * 2 * i / 12;
+
+    crearArbol(
+        parqueX + Math.cos(angulo) * 8,
+        parqueZ + Math.sin(angulo) * 8
+    );
+}
+
+const parqueTexto = texto3D(
+    'PARQUE CALDAS',
+    '#ffffff',
+    1.1
+);
+
+parqueTexto.position.set(parqueX, 7, parqueZ);
+mundo.add(parqueTexto);
+
+// Vegetación perimetral
+for (
+    let z = LIMITE_Z_MIN;
+    z <= LIMITE_Z_MAX;
+    z += 14
+) {
+
+    crearArbol(-ANCHO_CIUDAD / 2 + 5, z);
+    crearArbol(ANCHO_CIUDAD / 2 - 5, z);
+}
+
+/* =========================================================
+   8. EDIFICIOS COLONIALES
+========================================================= */
+
+function edificio(x, z, ancho, profundidad, color) {
+
+    caja(
+        mundo,
+        x,
+        2.8,
+        z,
+        ancho,
+        5.6,
+        profundidad,
+        color,
+        true
+    );
+
+    caja(
+        mundo,
+        x,
+        5.75,
+        z,
+        ancho + 0.5,
+        0.25,
+        profundidad + 0.5,
+        0x783f32
+    );
+}
+
+edificio(
+    -ANCHO_CIUDAD / 2 + 19,
+    -10,
+    10,
+    12,
+    0xf1d4a5
+);
+
+edificio(
+    ANCHO_CIUDAD / 2 - 19,
+    -10,
+    10,
+    12,
+    0xe9c9a0
+);
+
+/* =========================================================
+   9. CONSTRUCCIÓN DE ESTABLECIMIENTOS
+========================================================= */
+
+function crearTienda(datos, indice) {
+
+    const posicion = posicionNegocio(indice);
+
+    const grupo = new THREE.Group();
+
+    grupo.position.set(posicion.x, 0, posicion.z);
+    mundo.add(grupo);
+
+    const ancho = 8;
+    const alto = 5;
+    const fondo = 9;
+
+    // Piso
+    caja(
+        grupo,
+        0, 0.12, 0,
+        ancho, 0.24, fondo,
+        0xc9b69b
+    );
+
+    // Pared posterior
+    caja(
+        grupo,
+        0, alto / 2, -fondo / 2,
+        ancho, alto, 0.35,
+        0xe9d3b2,
+        true
+    );
+
+    // Pared lateral izquierda
+    caja(
+        grupo,
+        -ancho / 2, alto / 2, 0,
+        0.35, alto, fondo,
+        0xe9d3b2,
+        true
+    );
+
+    // Pared lateral derecha
+    caja(
+        grupo,
+        ancho / 2, alto / 2, 0,
+        0.35, alto, fondo,
+        0xe9d3b2,
+        true
+    );
+
+    // Fachada: entrada central
+    caja(
+        grupo,
+        -2.75, alto / 2, fondo / 2,
+        2.5, alto, 0.35,
+        0xe9d3b2,
+        true
+    );
+
+    caja(
+        grupo,
+        2.75, alto / 2, fondo / 2,
+        2.5, alto, 0.35,
+        0xe9d3b2,
+        true
+    );
+
+    caja(
+        grupo,
+        0, 4.7, fondo / 2,
+        3, 0.6, 0.35,
+        0xe9d3b2,
+        true
+    );
+
+    // Techo
+    caja(
+        grupo,
+        0, alto + 0.2, 0,
+        8.5, 0.4, 9.5,
+        0x7d4138
+    );
+
+    // Letrero
+    const letrero = texto3D(
+        datos.nombre,
+        datos.color || '#ffffff',
+        0.85
+    );
+
+    letrero.position.set(0, 6.6, 5.3);
+    grupo.add(letrero);
+
+    // Marcos de puerta
+    caja(
+        grupo,
+        -1.55, 1.7, 4.7,
+        0.15, 3.4, 0.25,
+        0x603a2b
+    );
+
+    caja(
+        grupo,
+        1.55, 1.7, 4.7,
+        0.15, 3.4, 0.25,
+        0x603a2b
+    );
+
+    // Vitrina
+    const vitrina = new THREE.Mesh(
+        new THREE.BoxGeometry(1.5, 1.8, 0.12),
+        new THREE.MeshStandardMaterial({
+            color: 0x8bd4e8,
+            transparent: true,
+            opacity: 0.45,
+            metalness: 0.25,
+            roughness: 0.2
+        })
+    );
+
+    vitrina.position.set(-2.75, 2, 4.72);
+    grupo.add(vitrina);
+
+    // Iluminación exterior
+    const luz = new THREE.PointLight(
+        0xffd477,
+        7,
+        13
+    );
+
+    luz.position.set(0, 4, 5.8);
+    grupo.add(luz);
+
+    const tienda = {
+        ...datos,
+        x: posicion.x,
+        z: posicion.z,
+        grupo,
+        indice,
+        productos: datos.productos
+    };
+
+    tiendas.push(tienda);
+}
+
+NEGOCIOS.forEach(crearTienda);
+
+/* =========================================================
+   10. LIMPIEZA DE INTERIORES
+========================================================= */
+
+function limpiarInteriorAnterior() {
+
+    if (!interiorActual) return;
+
+    const objetosAnteriores = new Set();
+
+    interiorActual.traverse(obj => {
+        objetosAnteriores.add(obj);
+    });
+
+    // Retirar colliders del interior
+    for (let i = meshesColision.length - 1; i >= 0; i--) {
+
+        if (objetosAnteriores.has(meshesColision[i])) {
+            meshesColision.splice(i, 1);
+        }
+    }
+
+    // Retirar NPC vendedores del interior anterior
+    for (let i = npcs.length - 1; i >= 0; i--) {
+
+        if (
+            npcs[i].tipo === 'vendedor' &&
+            npcs[i].grupo &&
+            objetosAnteriores.has(npcs[i].grupo)
+        ) {
+            npcs.splice(i, 1);
+        }
+    }
+
+    // Liberar recursos
+    interiorActual.traverse(obj => {
+
+        if (obj.geometry) {
+            obj.geometry.dispose();
+        }
+
+        if (obj.material) {
+
+            const materiales = Array.isArray(obj.material)
+                ? obj.material
+                : [obj.material];
+
+            materiales.forEach(mat => {
+
+                if (mat.map) mat.map.dispose();
+                if (mat.alphaMap) mat.alphaMap.dispose();
+
+                mat.dispose();
+            });
+        }
+    });
+
+    scene.remove(interiorActual);
+
+    productos3D.length = 0;
+    colisionesInterior = [];
+    interiorActual = null;
+}
+
+/* =========================================================
+   11. CONSTRUCCIÓN DEL INTERIOR
+========================================================= */
+
+function crearInteriorTienda(tienda) {
+
+    limpiarInteriorAnterior();
+
+    interiorActual = new THREE.Group();
+    interiorActual.visible = false;
+
+    scene.add(interiorActual);
+
+    colisionesInterior = [];
+
+    const lista = colisionesInterior;
+
+    // Piso
+    caja(
+        interiorActual,
+        0, -0.12, 0,
+        14, 0.25, 14,
+        0x9e8a71
+    );
+
+    // Pared posterior
+    caja(
+        interiorActual,
+        0, 2, -7,
+        14, 4, 0.3,
+        0xe8dcc9,
+        true,
+        lista
+    );
+
+    // Paredes laterales
+    caja(
+        interiorActual,
+        -7, 2, 0,
+        0.3, 4, 14,
+        0xe8dcc9,
+        true,
+        lista
+    );
+
+    caja(
+        interiorActual,
+        7, 2, 0,
+        0.3, 4, 14,
+        0xe8dcc9,
+        true,
+        lista
+    );
+
+    // Fachada interior
+    caja(
+        interiorActual,
+        -5.3, 2, 7,
+        3.4, 4, 0.3,
+        0xe8dcc9,
+        true,
+        lista
+    );
+
+    caja(
+        interiorActual,
+        5.3, 2, 7,
+        3.4, 4, 0.3,
+        0xe8dcc9,
+        true,
+        lista
+    );
+
+    caja(
+        interiorActual,
+        0, 3.85, 7,
+        3.2, 0.3, 0.3,
+        0xe8dcc9,
+        true,
+        lista
+    );
+
+    // Techo
+    caja(
+        interiorActual,
+        0, 4.2, 0,
+        14, 0.15, 14,
+        0x4a3547
+    );
+
+    // Letrero
+    const titulo = texto3D(
+        tienda.nombre,
+        tienda.color || '#ffffff',
+        0.9
+    );
+
+    titulo.position.set(0, 3.4, -6.7);
+    interiorActual.add(titulo);
+
+    // Estanterías laterales
+    for (let i = 0; i < 3; i++) {
+
+        const z = -4 + i * 3;
+
+        caja(
+            interiorActual,
+            -5.5, 1.2, z,
+            1.3, 2.4, 1.5,
+            0x754b36,
+            true,
+            lista
+        );
+
+        caja(
+            interiorActual,
+            5.5, 1.2, z,
+            1.3, 2.4, 1.5,
+            0x754b36,
+            true,
+            lista
+        );
+    }
+
+    // Mostrador
+    caja(
+        interiorActual,
+        0, 0.65, -4,
+        3.8, 1.3, 1,
+        0x795039,
+        true,
+        lista
+    );
+
+    caja(
+        interiorActual,
+        0, 1.4, -4,
+        3.9, 0.12, 1.1,
+        0xdeb879
+    );
+
+    // Iluminación interior
+    for (const x of [-4, 0, 4]) {
+
+        const luz = new THREE.PointLight(
+            0xffd58b,
+            12,
+            12
+        );
+
+        luz.position.set(x, 3.4, 0);
+        interiorActual.add(luz);
+    }
+
+    // Productos
+    tienda.productos.forEach((producto, index) => {
+
+        const columna = index % 4;
+        const fila = Math.floor(index / 4);
+
+        // Se limita la distribución al espacio central
+        const x = -3.6 + columna * 2.4;
+        const z = -2.5 + fila * 1.7;
+
+        const mesh = new THREE.Mesh(
+            new THREE.BoxGeometry(0.75, 0.75, 0.75),
+            material([
+                0xe5a63b,
+                0x55a4d6,
+                0x6cba76,
+                0xd16c83
+            ][index % 4], 0.45, 0.1)
+        );
+
+        mesh.position.set(x, 0.65, z);
+        mesh.castShadow = true;
+
+        mesh.userData.producto = producto;
+        mesh.userData.tienda = tienda;
+        mesh.userData.tipo = 'producto';
+
+        interiorActual.add(mesh);
+        productos3D.push(mesh);
+
+        const etiqueta = texto3D(
+            producto.nombre,
+            '#ffffff',
+            0.38
+        );
+
+        etiqueta.position.set(x, 1.35, z);
+        interiorActual.add(etiqueta);
+    });
+
+    // Vendedor
+    crearNPC({
+        nombre: tienda.nombre === 'Panadería Colonial'
+            ? 'Don Miguel'
+            : 'Sofía',
+
+        rol: 'Vendedor de ' + tienda.nombre,
+        emoji: '🧑‍💼',
+        tipo: 'vendedor',
+
+        x: 0,
+        z: 0,
+
+        ruta: null,
+        grupoDestino: interiorActual,
+        tienda,
+
+        dialogo:
+            '¡Bienvenido a ' + tienda.nombre +
+            '! ¿En qué puedo ayudarte?',
+
+        opciones: [
+            {
+                texto: '¿Qué productos ofrecen?',
+                respuesta: 'Tenemos productos disponibles en nuestros estantes. Puedes acercarte y seleccionarlos.'
+            },
+            {
+                texto: '¿Cómo puedo comprar?',
+                respuesta: 'Selecciona un producto y agrégalo a tu carrito virtual.'
+            },
+            {
+                texto: '¿Me recomiendas algo?',
+                respuesta: 'Te invito a explorar nuestro establecimiento y conocer nuestras opciones.'
+            },
+            {
+                texto: 'Solo estoy mirando.',
+                respuesta: '¡Perfecto! Explora con tranquilidad. Aquí estaré para ayudarte.'
+            }
+        ]
+    });
+}
+
+/* =========================================================
+   12. PERSONAJES NPC
+========================================================= */
+
+function crearNPC(config) {
+
+    const grupo = new THREE.Group();
+
+    const piel = material(0xd5a07b);
+    const ropa = material(config.ropa || 0x6542a5);
+    const pantalon = material(0x303b56);
+
+    const cuerpo = new THREE.Mesh(
+        new THREE.CapsuleGeometry(0.25, 0.48, 4, 8),
+        ropa
+    );
+
+    cuerpo.position.y = 1.05;
+    grupo.add(cuerpo);
+
+    const cabeza = new THREE.Mesh(
+        new THREE.SphereGeometry(0.23, 16, 12),
+        piel
+    );
+
+    cabeza.position.y = 1.75;
+    grupo.add(cabeza);
+
+    const pelo = new THREE.Mesh(
+        new THREE.SphereGeometry(0.24, 12, 8),
+        material(0x30231d)
+    );
+
+    pelo.scale.y = 0.48;
+    pelo.position.y = 1.91;
+    grupo.add(pelo);
+
+    const piernas = [];
+    const brazos = [];
+
+    for (const lado of [-1, 1]) {
+
+        const pierna = new THREE.Mesh(
+            new THREE.CapsuleGeometry(0.105, 0.43, 4, 8),
+            pantalon
+        );
+
+        pierna.position.set(lado * 0.13, 0.48, 0);
+        grupo.add(pierna);
+        piernas.push(pierna);
+
+        const brazo = new THREE.Mesh(
+            new THREE.CapsuleGeometry(0.09, 0.4, 4, 8),
+            piel
+        );
+
+        brazo.position.set(lado * 0.34, 1.05, 0);
+        grupo.add(brazo);
+        brazos.push(brazo);
+    }
+
+    grupo.position.set(
+        Number(config.x) || 0,
+        0,
+        Number(config.z) || 0
+    );
+
+    grupo.traverse(obj => {
+
+        if (obj.isMesh) {
+            obj.castShadow = true;
+            obj.receiveShadow = true;
+        }
+    });
+
+    const destino = config.grupoDestino || mundo;
+    destino.add(grupo);
+
+    const npc = {
+        ...config,
+        grupo,
+        piernas,
+        brazos,
+        tiempo: Math.random() * 5,
+        indiceRuta: 0,
+        velocidadNPC: config.velocidadNPC || 1.1
+    };
+
+    npcs.push(npc);
+
+    return npc;
+}
+
+/* =========================================================
+   13. CIUDADANOS EXTERIORES
+========================================================= */
+
+const ciudadanos = [
+    {
+        nombre: 'Carlos',
+        rol: 'Ciudadano de Popayán',
+        emoji: '👨',
+        x: -7,
+        z: 8,
+        ropa: 0x3868a8,
+        ruta: [
+            [-7, 8],
+            [-7, 15],
+            [-7, 25],
+            [-7, 15]
+        ],
+        dialogo: '¡Hola! Bienvenido a nuestra ciudad comercial.',
+        opciones: [
+            {
+                texto: '¿Qué puedo visitar?',
+                respuesta: 'Puedes recorrer los establecimientos comerciales y conocer sus productos.'
+            },
+            {
+                texto: '¿Qué es esta ciudad?',
+                respuesta: 'Es un espacio virtual para descubrir negocios, productos y servicios de emprendedores.'
+            }
+        ]
+    },
+    {
+        nombre: 'María',
+        rol: 'Visitante',
+        emoji: '👩',
+        x: 8,
+        z: 12,
+        ropa: 0xb44d91,
+        ruta: [
+            [8, 12],
+            [8, 24],
+            [8, 32],
+            [8, 24]
+        ],
+        dialogo: '¡Hola! Estoy conociendo los establecimientos.',
+        opciones: [
+            {
+                texto: '¿Qué has encontrado?',
+                respuesta: 'Hay tecnología, panaderías, supermercados, restaurantes y mucho más.'
+            },
+            {
+                texto: '¿Cómo puedo comprar?',
+                respuesta: 'Entra a una tienda, selecciona un producto y agrégalo al carrito.'
+            }
+        ]
+    },
+    {
+        nombre: 'Andrés',
+        rol: 'Asesor comercial',
+        emoji: '🧑‍💼',
+        x: 3,
+        z: -20,
+        ropa: 0x292b49,
+        ruta: [
+            [3, -20],
+            [9, -20],
+            [9, -15],
+            [3, -15]
+        ],
+        dialogo: '¡Bienvenido! Soy asesor comercial. ¿Qué deseas conocer?',
+        opciones: [
+            {
+                texto: 'Quiero conocer Digital Andrey.',
+                respuesta: 'Digital Andrey ofrece software, comercio electrónico, marketing digital y soluciones tecnológicas.'
+            },
+            {
+                texto: '¿Cómo puedo participar?',
+                respuesta: 'Puedes conocer los establecimientos y descubrir las oportunidades del comercio digital.'
+            }
+        ]
+    }
+];
+
+ciudadanos.forEach(npc => {
+
+    crearNPC({
+        ...npc,
+        tipo: 'ciudadano',
+        grupoDestino: mundo,
+        velocidadNPC: 1.1
+    });
+});
+/* =========================================================
+   13. MOVIMIENTO DE NPC
+========================================================= */
+
+function actualizarNPCs(delta) {
+
+    for (const npc of npcs) {
+
+        if (npc.tipo !== 'ciudadano') continue;
+        if (dentroTienda || pausa) continue;
+
+        const ruta = npc.ruta;
+
+        if (!ruta || ruta.length < 2) continue;
+
+        const destino = ruta[npc.indiceRuta];
+
+        const dx = destino[0] - npc.grupo.position.x;
+        const dz = destino[1] - npc.grupo.position.z;
+
+        const d = Math.hypot(dx, dz);
+
+        if (d < 0.35) {
+
+            npc.indiceRuta =
+                (npc.indiceRuta + 1) % ruta.length;
+
+            continue;
+        }
+
+        const paso = Math.min(
+            npc.velocidadNPC * delta,
+            d
+        );
+
+        npc.grupo.position.x += dx / d * paso;
+        npc.grupo.position.z += dz / d * paso;
+
+        npc.grupo.rotation.y = Math.atan2(dx, dz);
+
+        npc.tiempo += delta * 7;
+
+        const balanceo = Math.sin(npc.tiempo) * 0.45;
+
+        npc.piernas[0].rotation.x = balanceo;
+        npc.piernas[1].rotation.x = -balanceo;
+
+        npc.brazos[0].rotation.x = -balanceo * 0.6;
+        npc.brazos[1].rotation.x = balanceo * 0.6;
+    }
+}
+
+/* =========================================================
+   14. SISTEMA DE COLISIONES
+   Movimiento seguro y detección horizontal por ejes
+========================================================= */
+
+function listaColisiones() {
+    return dentroTienda ? colisionesInterior : obstaculos;
+}
+
+function colisiona(x, z) {
+
+    const radio = jugador.radio || 0.35;
+
+    for (const o of listaColisiones()) {
+
+        if (
+            x + radio > o.minX &&
+            x - radio < o.maxX &&
+            z + radio > o.minZ &&
+            z - radio < o.maxZ
+        ) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+function moverJugador(dx, dz) {
+
+    const limiteX = dentroTienda ? 6.3 : LIMITE_X;
+    const limiteZMin = dentroTienda ? -6.3 : LIMITE_Z_MIN;
+    const limiteZMax = dentroTienda ? 6.3 : LIMITE_Z_MAX;
+
+    // Evita saltos de posición demasiado grandes en un solo fotograma.
+    const pasos = Math.max(
+        1,
+        Math.ceil(Math.max(Math.abs(dx), Math.abs(dz)) / 0.12)
+    );
+
+    const pasoX = dx / pasos;
+    const pasoZ = dz / pasos;
+
+    for (let i = 0; i < pasos; i++) {
+
+        const nx = THREE.MathUtils.clamp(
+            jugador.posicion.x + pasoX,
+            -limiteX,
+            limiteX
+        );
+
+        const nz = THREE.MathUtils.clamp(
+            jugador.posicion.z + pasoZ,
+            limiteZMin,
+            limiteZMax
+        );
+
+        // Movimiento horizontal independiente.
+        if (!colisiona(nx, jugador.posicion.z)) {
+            jugador.posicion.x = nx;
+        }
+
+        // Movimiento vertical independiente.
+        if (!colisiona(jugador.posicion.x, nz)) {
+            jugador.posicion.z = nz;
+        }
+    }
+}
+
+/* =========================================================
+   15. MOVIMIENTO DEL JUGADOR
+   WASD + flechas + móvil + salto + gravedad
+========================================================= */
+
+function procesarMovimiento(delta) {
+
+    if (pausa || dialogoAbierto) return;
+
+    // Evitar saltos de física cuando el navegador se bloquea.
+    delta = Math.min(delta, 0.05);
+
+    let adelante = 0;
+    let lateral = 0;
+
+    if (
+        teclas.KeyW ||
+        teclas.ArrowUp ||
+        movimientoMovil.forward
+    ) adelante++;
+
+    if (
+        teclas.KeyS ||
+        teclas.ArrowDown ||
+        movimientoMovil.backward
+    ) adelante--;
+
+    if (
+        teclas.KeyA ||
+        teclas.ArrowLeft ||
+        movimientoMovil.left
+    ) lateral--;
+
+    if (
+        teclas.KeyD ||
+        teclas.ArrowRight ||
+        movimientoMovil.right
+    ) lateral++;
+
+    const longitud = Math.hypot(adelante, lateral);
+
+    if (longitud > 0) {
+
+        adelante /= longitud;
+        lateral /= longitud;
+
+        const velocidad = jugador.velocidad *
+            (agachado ? 0.48 : 1);
+
+        const dx = (
+            Math.sin(jugador.yaw) * adelante +
+            Math.cos(jugador.yaw) * lateral
+        ) * velocidad * delta;
+
+        const dz = (
+            Math.cos(jugador.yaw) * adelante -
+            Math.sin(jugador.yaw) * lateral
+        ) * velocidad * delta;
+
+        moverJugador(dx, dz);
+    }
+
+    // Gravedad y salto.
+    if (jugador.posicion.y > jugador.altura || saltando) {
+
+        velocidadVertical -= 19 * delta;
+
+        jugador.posicion.y += velocidadVertical * delta;
+
+        if (jugador.posicion.y <= jugador.altura) {
+
+            jugador.posicion.y = jugador.altura;
+            velocidadVertical = 0;
+            saltando = false;
+        }
+    }
+}
+
+function saltar() {
+
+    if (pausa || dialogoAbierto || saltando) return;
+
+    if (jugador.posicion.y > jugador.altura + 0.01) return;
+
+    saltando = true;
+    velocidadVertical = 7;
+}
+
+/* =========================================================
+   16. SISTEMA DE CÁMARA
+   Primera persona + tercera persona + colisión
+========================================================= */
+
+const raycaster = new THREE.Raycaster();
+
+const objetivoCamara = new THREE.Vector3();
+const posicionDeseadaCamara = new THREE.Vector3();
+const direccionCamara = new THREE.Vector3();
+
+function actualizarCamara(delta) {
+
+    const p = jugador.posicion;
+
+    const altura = agachado
+        ? 1.05
+        : jugador.altura;
+
+    // PRIMERA PERSONA.
+    if (!camaraTercera) {
+
+        camera.position.set(
+            p.x,
+            p.y + altura - jugador.altura,
+            p.z
+        );
+
+        camera.rotation.order = 'YXZ';
+        camera.rotation.y = jugador.yaw;
+        camera.rotation.x = jugador.pitch;
+
+        return;
+    }
+
+    // TERCERA PERSONA.
+    objetivoCamara.set(
+        p.x,
+        p.y + 1.4,
+        p.z
+    );
+
+    posicionDeseadaCamara.set(
+        p.x - Math.sin(jugador.yaw) * 5.5,
+        p.y + 2.6,
+        p.z - Math.cos(jugador.yaw) * 5.5
+    );
+
+    direccionCamara
+        .copy(posicionDeseadaCamara)
+        .sub(objetivoCamara);
+
+    const distanciaCamara = direccionCamara.length();
+
+    if (distanciaCamara > 0) {
+
+        direccionCamara.normalize();
+
+        raycaster.set(objetivoCamara, direccionCamara);
+        raycaster.near = 0;
+        raycaster.far = distanciaCamara;
+
+        const lista = meshesColision.filter(mesh => {
+
+            if (!mesh.visible) return false;
+
+            return dentroTienda
+                ? mesh.userData.esInterior === true
+                : mesh.userData.esInterior !== true;
+        });
+
+        const impactos = raycaster.intersectObjects(lista, false);
+
+        if (impactos.length > 0) {
+
+            const distanciaSegura = Math.max(
+                0.8,
+                impactos[0].distance - 0.35
+            );
+
+            posicionDeseadaCamara
+                .copy(objetivoCamara)
+                .addScaledVector(
+                    direccionCamara,
+                    distanciaSegura
+                );
+        }
+    }
+
+    // Suavizado independiente de los FPS.
+    const suavizado = 1 - Math.exp(-10 * delta);
+
+    camera.position.lerp(
+        posicionDeseadaCamara,
+        suavizado
+    );
+
+    camera.lookAt(objetivoCamara);
+}
+
+/* =========================================================
+   17. DETECCIÓN DE TIENDAS
+========================================================= */
+
+function distancia(a, b) {
+
+    return Math.hypot(
+        a.x - b.x,
+        a.z - b.z
+    );
+}
+
+function buscarTiendaCercana() {
+
+    if (dentroTienda || !tiendas.length) return null;
+
+    let cercana = null;
+    let menor = Infinity;
+
+    for (const tienda of tiendas) {
+
+        const d = distancia(
+            jugador.posicion,
+            {
+                x: tienda.x,
+                z: tienda.z + 7
+            }
+        );
+
+        if (d < menor) {
+            menor = d;
+            cercana = tienda;
+        }
+    }
+
+    return menor < 3.2 ? cercana : null;
+}
+
+/* =========================================================
+   18. ENTRAR Y SALIR DE ESTABLECIMIENTOS
+========================================================= */
+
+function entrarTienda(tienda) {
+
+    if (pausa || !tienda || dentroTienda) return;
+
+    posicionExteriorGuardada = jugador.posicion.clone();
+
+    tiendaActual = tienda;
+    dentroTienda = true;
+
+    crearInteriorTienda(tienda);
+
+    if (mundo) mundo.visible = false;
+    if (interiorActual) interiorActual.visible = true;
+
+    jugador.posicion.set(
+        0,
+        jugador.altura,
+        5.4
+    );
+
+    jugador.yaw = 0;
+    jugador.pitch = 0;
+
+    const zonaNombre = $('zonaNombre');
+    const zonaDetalle = $('zonaDetalle');
+
+    if (zonaNombre) zonaNombre.textContent = tienda.nombre;
+
+    if (zonaDetalle) {
+        zonaDetalle.textContent =
+            'Interior comercial · ' + tienda.categoria;
+    }
+
+    mostrarAviso('Bienvenido a ' + tienda.nombre);
+}
+
+function salirTienda() {
+
+    if (!dentroTienda) return;
+
+    dentroTienda = false;
+
+    if (interiorActual) {
+        interiorActual.visible = false;
+    }
+
+    if (mundo) {
+        mundo.visible = true;
+    }
+
+    if (posicionExteriorGuardada) {
+
+        jugador.posicion.copy(posicionExteriorGuardada);
+
+    } else if (tiendaActual) {
+
+        jugador.posicion.set(
+            tiendaActual.x,
+            jugador.altura,
+            tiendaActual.z + 7
+        );
+    }
+
+    jugador.posicion.y = jugador.altura;
+
+    jugador.yaw = Math.PI;
+    jugador.pitch = 0;
+
+    const zonaNombre = $('zonaNombre');
+    const zonaDetalle = $('zonaDetalle');
+
+    if (zonaNombre) {
+        zonaNombre.textContent =
+            'Centro Comercial Digital Andrey';
+    }
+
+    if (zonaDetalle) {
+        zonaDetalle.textContent =
+            'Explora los establecimientos comerciales de Popayán';
+    }
+
+    tiendaActual = null;
+    posicionExteriorGuardada = null;
+
+    mostrarAviso('Has salido del establecimiento');
+}
+
+/* =========================================================
+   19. DETECCIÓN DE NPC
+========================================================= */
+
+function buscarNPCCercano() {
+
+    if (!npcs.length) return null;
+
+    let cercano = null;
+    let menor = Infinity;
+
+    for (const npc of npcs) {
+
+        if (!npc.grupo || !npc.grupo.visible) continue;
+
+        if (dentroTienda && npc.tipo !== 'vendedor') continue;
+        if (!dentroTienda && npc.tipo !== 'ciudadano') continue;
+
+        if (
+            dentroTienda &&
+            npc.tienda !== tiendaActual
+        ) continue;
+
+        const d = distancia(
+            jugador.posicion,
+            npc.grupo.position
+        );
+
+        if (d < menor) {
+            menor = d;
+            cercano = npc;
+        }
+    }
+
+    return menor < 2.5 ? cercano : null;
+}
+
+/* =========================================================
+   20. SISTEMA DE DIÁLOGOS
+========================================================= */
+
+function abrirDialogoNPC(npc) {
+
+    if (!npc || dialogoAbierto) return;
+
+    const panel = $('dialogoNPC');
+    const opciones = $('npcOpciones');
+
+    if (!panel || !opciones) return;
+
+    npcActual = npc;
+    dialogoAbierto = true;
+    pausa = true;
+
+    $('npcNombre').textContent = npc.nombre || 'Habitante';
+    $('npcRol').textContent = npc.rol || 'Ciudadano';
+    $('npcAvatar').textContent = npc.emoji || '👨';
+    $('npcMensaje').textContent = npc.dialogo || '¡Bienvenido!';
+
+    opciones.replaceChildren();
+
+    (npc.opciones || []).forEach(op => {
+
+        const boton = document.createElement('button');
+
+        boton.type = 'button';
+        boton.textContent = '› ' + op.texto;
+
+        boton.addEventListener('click', () => {
+
+            $('npcMensaje').textContent =
+                op.respuesta || '¡Gracias por conversar!';
+
+            opciones.replaceChildren();
+
+            const continuar = document.createElement('button');
+
+            continuar.type = 'button';
+            continuar.textContent = 'Continuar explorando';
+
+            continuar.addEventListener(
+                'click',
+                cerrarDialogoNPC
+            );
+
+            opciones.appendChild(continuar);
+        });
+
+        opciones.appendChild(boton);
+    });
+
+    panel.style.display = 'block';
+}
+
+function cerrarDialogoNPC() {
+
+    const panel = $('dialogoNPC');
+
+    if (panel) panel.style.display = 'none';
+
+    dialogoAbierto = false;
+    npcActual = null;
+    pausa = false;
+}
+
+/* =========================================================
+   21. PRODUCTOS SELECCIONABLES
+========================================================= */
+
+function buscarProductoCercano() {
+
+    if (!dentroTienda || !productos3D.length) return null;
+
+    let cercano = null;
+    let menor = Infinity;
+
+    for (const mesh of productos3D) {
+
+        if (!mesh.visible) continue;
+
+        if (mesh.userData.tienda !== tiendaActual) continue;
+
+        const d = distancia(
+            jugador.posicion,
+            mesh.position
+        );
+
+        if (d < menor) {
+            menor = d;
+            cercano = mesh;
+        }
+    }
+
+    return menor < 2.2 ? cercano : null;
+}
+
+function abrirProducto(mesh) {
+
+    if (!mesh || pausa) return;
+
+    const producto = mesh.userData.producto;
+    const tienda = mesh.userData.tienda;
+
+    if (!producto || !tienda) return;
+
+    productoActual = producto;
+    productoActualTienda = tienda;
+
+    $('productoNombre').textContent =
+        producto.nombre || 'Producto';
+
+    $('productoDescripcion').textContent =
+        producto.descripcion ||
+        'Producto disponible en este establecimiento.';
+
+    $('productoPrecio').textContent =
+        moneda(producto.precio);
+
+    $('panelProducto').style.display = 'block';
+
+    pausa = true;
+}
+
+function agregarProducto(producto, cantidad = 1, tienda = tiendaActual) {
+
+    if (!producto || !tienda) return;
+
+    cantidad = Math.floor(Number(cantidad));
+
+    if (!Number.isFinite(cantidad) || cantidad < 1) {
+        mostrarAviso('Cantidad no válida.');
+        return;
+    }
+
+    const precio = Number(producto.precio);
+
+    if (!Number.isFinite(precio) || precio < 0) {
+        mostrarAviso('El producto no tiene un precio válido.');
+        return;
+    }
+
+    const nombreTienda = String(tienda.nombre || 'Tienda');
+    const nombreProducto = String(producto.nombre || 'Producto');
+
+    const id = nombreTienda + '|' + nombreProducto;
+
+    const anterior = carrito.get(id);
+
+    if (anterior) {
+
+        anterior.cantidad += cantidad;
+
+    } else {
+
+        carrito.set(id, {
+            ...producto,
+            precio,
+            tienda: nombreTienda,
+            cantidad
+        });
+    }
+
+    actualizarCarrito();
+
+    mostrarAviso('Producto agregado al carrito');
+}
+
+conectar('productoAgregar', 'click', () => {
+
+    if (productoActual) {
+
+        agregarProducto(
+            productoActual,
+            1,
+            productoActualTienda
+        );
+    }
+
+    $('panelProducto').style.display = 'none';
+
+    productoActual = null;
+    productoActualTienda = null;
+
+    pausa = false;
+});
+
+conectar('productoCerrar', 'click', () => {
+
+    $('panelProducto').style.display = 'none';
+
+    productoActual = null;
+    productoActualTienda = null;
+
+    pausa = false;
+});
+
+/* =========================================================
+   22. CARRITO COMERCIAL
+   Productos de diferentes establecimientos
+========================================================= */
+
+function calcularTotal() {
+
+    let total = 0;
+
+    for (const producto of carrito.values()) {
+
+        const precio = Number(producto.precio);
+        const cantidad = Number(producto.cantidad);
+
+        if (
+            Number.isFinite(precio) &&
+            Number.isFinite(cantidad)
+        ) {
+            total += precio * cantidad;
+        }
+    }
+
+    return total;
+}
+
+function actualizarBotonCarrito() {
+
+    const boton = $('btnCarrito');
+    const totalElemento = $('carritoTotal');
+
+    const cantidadTotal = [...carrito.values()].reduce(
+        (total, producto) => {
+            return total + Number(producto.cantidad || 0);
+        },
+        0
+    );
+
+    if (boton) {
+        boton.textContent =
+            '🛒 Carrito (' + cantidadTotal + ')';
+    }
+
+    if (totalElemento) {
+        totalElemento.textContent =
+            moneda(calcularTotal());
+    }
+}
+
+function actualizarCarrito() {
+
+    actualizarBotonCarrito();
+
+    const contenedor = $('carritoContenido');
+
+    if (!contenedor) return;
+
+    contenedor.replaceChildren();
+
+    if (carrito.size === 0) {
+
+        const mensaje = document.createElement('p');
+
+        mensaje.textContent =
+            'Tu carrito está vacío. Explora los establecimientos y selecciona productos.';
+
+        contenedor.appendChild(mensaje);
+
+        return;
+    }
+
+    carrito.forEach((p, id) => {
+
+        const fila = document.createElement('div');
+        fila.className = 'producto';
+
+        const info = document.createElement('div');
+
+        const nombre = document.createElement('strong');
+        nombre.textContent = p.nombre;
+
+        const detalle = document.createElement('small');
+
+        detalle.textContent =
+            p.tienda + ' · ' +
+            moneda(p.precio) + ' unidad';
+
+        info.append(nombre, detalle);
+
+        const cantidad = document.createElement('div');
+        cantidad.className = 'cantidad';
+
+        const menos = document.createElement('button');
+        menos.type = 'button';
+        menos.textContent = '−';
+        menos.setAttribute('aria-label', 'Disminuir cantidad');
+
+        const numero = document.createElement('span');
+        numero.textContent = p.cantidad;
+
+        const mas = document.createElement('button');
+        mas.type = 'button';
+        mas.textContent = '+';
+        mas.setAttribute('aria-label', 'Aumentar cantidad');
+
+        const eliminar = document.createElement('button');
+        eliminar.type = 'button';
+        eliminar.textContent = '×';
+        eliminar.setAttribute('aria-label', 'Eliminar producto');
+
+        menos.addEventListener('click', () => {
+
+            p.cantidad--;
+
+            if (p.cantidad <= 0) {
+                carrito.delete(id);
+            }
+
+            actualizarCarrito();
+        });
+
+        mas.addEventListener('click', () => {
+
+            p.cantidad++;
+
+            actualizarCarrito();
+        });
+
+        eliminar.addEventListener('click', () => {
+
+            carrito.delete(id);
+
+            actualizarCarrito();
+        });
+
+        cantidad.append(
+            menos,
+            numero,
+            mas,
+            eliminar
+        );
+
+        fila.append(info, cantidad);
+
+        contenedor.appendChild(fila);
+    });
+}
+
+function abrirCarrito() {
+
+    actualizarCarrito();
+
+    $('panelCarrito').style.display = 'block';
+
+    pausa = true;
+}
+
+conectar('btnCarrito', 'click', abrirCarrito);
+
+conectar('vaciarCarrito', 'click', () => {
+
+    carrito.clear();
+
+    actualizarCarrito();
+
+    mostrarAviso('Carrito vacío');
+});
+
+conectar('comprar', 'click', () => {
+
+    if (carrito.size === 0) {
+
+        mostrarAviso(
+            'Agrega productos antes de simular la compra.'
+        );
+
+        return;
+    }
+
+    const referencia =
+        'ANDREY-' + Date.now().toString().slice(-8);
+
+    const total = moneda(calcularTotal());
+
+    const contenedor = $('carritoContenido');
+
+    if (!contenedor) return;
+
+    contenedor.replaceChildren();
+
+    const titulo = document.createElement('h3');
+    titulo.textContent = '¡Compra simulada!';
+    titulo.style.color = '#f5c75e';
+
+    const referenciaTexto = document.createElement('p');
+    referenciaTexto.textContent =
+        'Referencia: ' + referencia;
+
+    const totalTexto = document.createElement('p');
+    totalTexto.textContent = 'Total: ' + total;
+
+    const aviso = document.createElement('p');
+
+    aviso.textContent =
+        'Esta demostración no realiza pagos ni registra pedidos.';
+
+    contenedor.append(
+        titulo,
+        referenciaTexto,
+        totalTexto,
+        aviso
+    );
+
+    carrito.clear();
+
+    actualizarBotonCarrito();
+
+    mostrarAviso('Simulación de compra finalizada');
+});
+
+/* =========================================================
+   23. INTERACCIÓN GENERAL INTELIGENTE
+   NPC + PRODUCTOS + TIENDAS + SALIDA
+========================================================= */
+
+function interactuar() {
+
+    if (pausa || dialogoAbierto) return;
+
+    // 1. Prioridad: NPC cercano.
+    const npc = buscarNPCCercano();
+
+    if (npc) {
+        abrirDialogoNPC(npc);
+        return;
+    }
+
+    // 2. Dentro de un establecimiento.
+    if (dentroTienda) {
+
+        const producto = buscarProductoCercano();
+
+        if (producto) {
+            abrirProducto(producto);
+            return;
+        }
+
+        // Si no hay producto cercano, salir de la tienda.
+        salirTienda();
+        return;
+    }
+
+    // 3. Establecimiento cercano.
+    const tienda = buscarTiendaCercana();
+
+    if (tienda) {
+
+        // Mostrar primero información comercial.
+        abrirNegocio(tienda);
+        return;
+    }
+
+    mostrarAviso('Acércate a una tienda, producto o ciudadano para interactuar.');
+}
+
+/* =========================================================
+   23.1. ACTUALIZAR INDICADORES DE INTERACCIÓN
+========================================================= */
+
+function actualizarInteraccion() {
+
+    const mensaje = $('mensajeAccion');
+    const texto = $('accionTexto');
+
+    if (!mensaje || !texto) return;
+
+    // Ocultar cuando exista un panel abierto.
+    if (pausa || dialogoAbierto) {
+
+        mensaje.style.display = 'none';
+        return;
+    }
+
+    let accion = '';
+    let disponible = false;
+
+    // NPC.
+    const npc = buscarNPCCercano();
+
+    if (npc) {
+
+        accion = '💬 Hablar con ' + npc.nombre;
+        disponible = true;
+    }
+
+    // Interior de tienda.
+    else if (dentroTienda) {
+
+        const producto = buscarProductoCercano();
+
+        if (producto) {
+
+            const nombre =
+                producto.userData.producto?.nombre || 'producto';
+
+            accion = '🛒 Seleccionar ' + nombre;
+
+        } else {
+
+            accion = '🚪 Salir del establecimiento';
+        }
+
+        disponible = true;
+    }
+
+    // Exterior.
+    else {
+
+        const tienda = buscarTiendaCercana();
+
+        if (tienda) {
+
+            accion = '🏪 Conocer ' + tienda.nombre;
+            disponible = true;
+        }
+    }
+
+    if (disponible) {
+
+        texto.textContent = accion;
+
+        mensaje.style.display = 'block';
+
+        mensaje.setAttribute(
+            'aria-label',
+            accion + '. Presiona E para interactuar.'
+        );
+
+        mensaje.classList.add('interaccion-activa');
+
+    } else {
+
+        mensaje.style.display = 'none';
+
+        mensaje.classList.remove('interaccion-activa');
+    }
+}
+
+/* =========================================================
+   23.2. CONTROL DE CIERRE DE PANELES
+========================================================= */
+
+function cerrarPanelNegocio() {
+
+    const panel = $('panelNegocio');
+
+    if (panel) {
+        panel.style.display = 'none';
+    }
+
+    pausa = false;
+}
+
+/* =========================================================
+   24. INFORMACIÓN DEL NEGOCIO
+   Ficha comercial del establecimiento
+========================================================= */
+
+function abrirNegocio(datos) {
+
+    if (!datos) return;
+
+    const panel = $('panelNegocio');
+
+    if (!panel) return;
+
+    const titulo = $('panelTitulo');
+    const categoria = $('panelCategoria');
+    const descripcion = $('panelDescripcion');
+
+    if (titulo) {
+        titulo.textContent = datos.nombre || 'Establecimiento';
+    }
+
+    if (categoria) {
+        categoria.textContent = datos.categoria || 'Comercio';
+    }
+
+    if (descripcion) {
+        descripcion.textContent =
+            datos.descripcion ||
+            'Descubre los productos y servicios de este establecimiento.';
+    }
+
+    panel.style.display = 'block';
+
+    pausa = true;
+}
+
+/* =========================================================
+   24.1. BOTÓN ENTRAR AL ESTABLECIMIENTO
+========================================================= */
+
+conectar('panelEntrar', 'click', () => {
+
+    const tienda = tiendaActual || buscarTiendaCercana();
+
+    const panel = $('panelNegocio');
+
+    if (panel) {
+        panel.style.display = 'none';
+    }
+
+    if (!tienda) {
+
+        pausa = false;
+
+        mostrarAviso('No se encontró un establecimiento cercano.');
+
+        return;
+    }
+
+    // Liberar pausa antes de entrar.
+    pausa = false;
+
+    entrarTienda(tienda);
+});
+
+/* =========================================================
+   24.2. CONTINUAR EXPLORANDO
+========================================================= */
+
+conectar('panelContinuar', 'click', cerrarPanelNegocio);
+
+/* =========================================================
+   25. SISTEMA DE CAMBIO DE CÁMARA
+   Primera persona + tercera persona
+========================================================= */
+
+function cambiarCamara() {
+
+    camaraTercera = !camaraTercera;
+
+    const botonCamara = $('btnCamara');
+    const botonMovil = $('movilCamara');
+
+    if (botonCamara) {
+
+        botonCamara.textContent = camaraTercera
+            ? '👁 Tercera persona'
+            : '👁 Primera persona';
+
+        botonCamara.setAttribute(
+            'aria-label',
+            camaraTercera
+                ? 'Cambiar a primera persona'
+                : 'Cambiar a tercera persona'
+        );
+    }
+
+    if (botonMovil) {
+
+        botonMovil.textContent = camaraTercera
+            ? 'TERCERA'
+            : 'PRIMERA';
+    }
+
+    // Sincronizar inmediatamente la posición de cámara.
+    if (typeof actualizarCamara === 'function') {
+        actualizarCamara(0.016);
+    }
+
+    mostrarAviso(
+        camaraTercera
+            ? 'Cámara en tercera persona'
+            : 'Cámara en primera persona'
+    );
+}
+
+conectar('btnCamara', 'click', cambiarCamara);
+
+conectar('movilCamara', 'click', cambiarCamara);
+
+/* =========================================================
+   26. TECLADO
+========================================================= */
+
+window.addEventListener('keydown', event => {
+
+    if (
+        event.target instanceof HTMLInputElement ||
+        event.target instanceof HTMLTextAreaElement
+    ) {
+        return;
+    }
+
+    const code = event.code;
+
+    if ([
+        'ArrowUp',
+        'ArrowDown',
+        'ArrowLeft',
+        'ArrowRight',
+        'Space',
+        'KeyW',
+        'KeyA',
+        'KeyS',
+        'KeyD',
+        'KeyZ',
+        'KeyX',
+        'KeyE',
+        'KeyC',
+        'KeyV'
+    ].includes(code)) {
+
+        event.preventDefault();
+    }
+
+    teclas[code] = true;
+
+    if (event.repeat) return;
+
+    if (code === 'KeyZ' || code === 'Space') saltar();
+
+    if (code === 'KeyX' || code === 'KeyE') interactuar();
+
+    if (code === 'KeyV') cambiarCamara();
+
+    if (code === 'KeyC') agachado = true;
+});
+
+window.addEventListener('keyup', event => {
+
+    teclas[event.code] = false;
+
+    if (event.code === 'KeyC') {
+        agachado = false;
+    }
+});
+
+window.addEventListener('blur', () => {
+
+    Object.keys(teclas).forEach(k => {
+        teclas[k] = false;
+    });
+
+    Object.keys(movimientoMovil).forEach(k => {
+        movimientoMovil[k] = false;
+    });
+
+    agachado = false;
+});
+
+/* =========================================================
+   27. MOUSE Y PRIMERA PERSONA
+========================================================= */
+
+canvas.addEventListener('click', () => {
+
+    if (pausa || camaraTercera) return;
+
+    if (window.innerWidth <= 700) return;
+
+    canvas.requestPointerLock?.();
+});
+
+document.addEventListener('pointerlockchange', () => {
+
+    mouseActivo =
+        document.pointerLockElement === canvas;
+});
+
+document.addEventListener('mousemove', event => {
+
+    if (
+        !mouseActivo ||
+        pausa ||
+        camaraTercera
+    ) {
+        return;
+    }
+
+    jugador.yaw -= event.movementX * 0.0022;
+
+    jugador.pitch -= event.movementY * 0.0022;
+
+    jugador.pitch = THREE.MathUtils.clamp(
+        jugador.pitch,
+        -1.35,
+        1.35
+    );
+});
+
+/* =========================================================
+   28. CONTROLES TÁCTILES
+========================================================= */
+
+document.querySelectorAll('[data-move]').forEach(boton => {
+
+    const direccion = boton.dataset.move;
+
+    const activar = event => {
+
+        event.preventDefault();
+
+        movimientoMovil[direccion] = true;
+    };
+
+    const desactivar = event => {
+
+        event.preventDefault();
+
+        movimientoMovil[direccion] = false;
+    };
+
+    boton.addEventListener('pointerdown', activar);
+    boton.addEventListener('pointerup', desactivar);
+    boton.addEventListener('pointerleave', desactivar);
+    boton.addEventListener('pointercancel', desactivar);
+});
+
+conectar('movilSaltar', 'click', saltar);
+conectar('movilInteractuar', 'click', interactuar);
+conectar('movilCamara', 'click', cambiarCamara);
+
+// Cámara táctil
+canvas.addEventListener('touchstart', event => {
+
+    if (event.touches.length === 1) {
+
+        toqueAnterior = {
+            x: event.touches[0].clientX,
+            y: event.touches[0].clientY
+        };
+    }
+
+}, { passive: true });
+
+canvas.addEventListener('touchmove', event => {
+
+    if (
+        !toqueAnterior ||
+        event.touches.length !== 1 ||
+        pausa
+    ) {
+        return;
+    }
+
+    const toque = event.touches[0];
+
+    const dx = toque.clientX - toqueAnterior.x;
+    const dy = toque.clientY - toqueAnterior.y;
+
+    if (toque.clientX > window.innerWidth * 0.35) {
+
+        jugador.yaw -= dx * 0.005;
+
+        jugador.pitch -= dy * 0.005;
+
+        jugador.pitch = THREE.MathUtils.clamp(
+            jugador.pitch,
+            -1.35,
+            1.35
+        );
+    }
+
+    toqueAnterior = {
+        x: toque.clientX,
+        y: toque.clientY
+    };
+
+}, { passive: true });
+
+canvas.addEventListener('touchend', () => {
+    toqueAnterior = null;
+});
+
+canvas.addEventListener('touchcancel', () => {
+    toqueAnterior = null;
+});
+
+/* =========================================================
+   29. CIERRE DE VENTANAS
+========================================================= */
+
+document.querySelectorAll('[data-close]').forEach(boton => {
+
+    boton.addEventListener('click', () => {
+
+        const id = boton.dataset.close;
+        const ventana = $(id);
+
+        if (ventana) {
+            ventana.style.display = 'none';
+        }
+
+        if (id === 'dialogoNPC') {
+
+            dialogoAbierto = false;
+            npcActual = null;
+        }
+
+        if (id === 'panelProducto') {
+
+            productoActual = null;
+            productoActualTienda = null;
+        }
+
+        pausa = false;
+    });
+});
+
+/* =========================================================
+   30. PAUSA Y PANTALLA COMPLETA
+========================================================= */
+
+function iniciar() {
+
+    pausa = false;
+
+    $('pantallaPausa').classList.add('oculto');
+
+    if (
+        !camaraTercera &&
+        window.innerWidth > 700
+    ) {
+        canvas.requestPointerLock?.();
+    }
+}
+
+function pausar() {
+
+    pausa = true;
+
+    document.exitPointerLock?.();
+
+    $('pantallaPausa').classList.remove('oculto');
+}
+
+conectar('btnIniciar', 'click', iniciar);
+conectar('btnPausa', 'click', pausar);
+
+document.addEventListener('keydown', event => {
+
+    if (event.code === 'Escape' && !pausa) {
+        pausar();
+    }
+});
+
+conectar('btnFullscreen', 'click', () => {
+
+    if (!document.fullscreenElement) {
+
+        document.documentElement.requestFullscreen?.();
+
+    } else {
+
+        document.exitFullscreen?.();
+    }
+});
+
+/* =========================================================
+   31. MINIMAPA DINÁMICO
+========================================================= */
+
+const mapa = $('mapa');
+const ctxMapa = mapa ? mapa.getContext('2d') : null;
+
+function dibujarMinimapa() {
+
+    if (!mapa || !ctxMapa) return;
+
+    const w = mapa.width;
+    const h = mapa.height;
+
+    ctxMapa.clearRect(0, 0, w, h);
+
+    ctxMapa.fillStyle = '#171323';
+    ctxMapa.fillRect(0, 0, w, h);
+
+    const escalaX = (w - 20) / ANCHO_CIUDAD;
+    const escalaZ = (h - 20) / (LIMITE_Z_MAX - LIMITE_Z_MIN);
+
+    function convertirX(x) {
+        return 10 + (x + ANCHO_CIUDAD / 2) * escalaX;
+    }
+
+    function convertirZ(z) {
+        return 10 + (z - LIMITE_Z_MIN) * escalaZ;
+    }
+
+    // Avenida principal
+    ctxMapa.fillStyle = '#444750';
+
+    ctxMapa.fillRect(
+        convertirX(-7),
+        0,
+        14 * escalaX,
+        h
+    );
+
+    // Calles transversales
+    for (let fila = 0; fila < TOTAL_FILAS; fila++) {
+
+        const z = -30 + fila * SEPARACION_Z + 10;
+
+        ctxMapa.fillRect(
+            0,
+            convertirZ(z - 4.5),
+            w,
+            9 * escalaZ
+        );
+    }
+
+    // Parque
+    ctxMapa.fillStyle = '#397c49';
+
+    ctxMapa.fillRect(
+        convertirX(parqueX - 10),
+        convertirZ(parqueZ - 10),
+        20 * escalaX,
+        20 * escalaZ
+    );
+
+    // Negocios
+    tiendas.forEach(tienda => {
+
+        const x = convertirX(tienda.x);
+        const y = convertirZ(tienda.z);
+
+        ctxMapa.fillStyle = '#d6ad5a';
+
+        ctxMapa.fillRect(
+            x - 3,
+            y - 3,
+            6,
+            6
+        );
+    });
+
+    // Jugador
+    if (!dentroTienda) {
+
+        const px = convertirX(jugador.posicion.x);
+        const py = convertirZ(jugador.posicion.z);
+
+        ctxMapa.fillStyle = '#ffffff';
+
+        ctxMapa.beginPath();
+        ctxMapa.arc(px, py, 4, 0, Math.PI * 2);
+        ctxMapa.fill();
+
+        ctxMapa.strokeStyle = '#f5c75e';
+        ctxMapa.lineWidth = 2;
+
+        ctxMapa.beginPath();
+
+        ctxMapa.moveTo(px, py);
+
+        ctxMapa.lineTo(
+            px + Math.sin(jugador.yaw) * 12,
+            py + Math.cos(jugador.yaw) * 12
+        );
+
+        ctxMapa.stroke();
+
+    } else {
+
+        ctxMapa.fillStyle = '#ffffff';
+
+        ctxMapa.beginPath();
+        ctxMapa.arc(w / 2, h / 2, 4, 0, Math.PI * 2);
+        ctxMapa.fill();
+    }
+}
+
+/* =========================================================
+   32. ANIMACIÓN PRINCIPAL
+========================================================= */
+
+function animar() {
+
+    requestAnimationFrame(animar);
+
+    if (!animacionActiva) return;
+
+    const delta = Math.min(
+        reloj.getDelta(),
+        0.04
+    );
+
+    procesarMovimiento(delta);
+
+    actualizarNPCs(delta);
+
+    actualizarCamara(delta);
+
+    actualizarInteraccion();
+
+    dibujarMinimapa();
+
+    renderer.render(scene, camera);
+}
+
+animar();
+
+/* =========================================================
+   33. CONTROL DE PESTAÑA
+========================================================= */
+
+document.addEventListener('visibilitychange', () => {
+
+    animacionActiva = !document.hidden;
+
+    if (document.hidden) {
+
+        Object.keys(teclas).forEach(k => {
+            teclas[k] = false;
+        });
+
+        Object.keys(movimientoMovil).forEach(k => {
+            movimientoMovil[k] = false;
+        });
+
+        agachado = false;
+
+        document.exitPointerLock?.();
+
+    } else {
+
+        reloj.getDelta();
+    }
+});
+
+/* =========================================================
+   34. REDIMENSIONAMIENTO
+========================================================= */
+
+window.addEventListener('resize', () => {
+
+    const ancho = window.innerWidth;
+    const alto = window.innerHeight;
+
+    camera.aspect = ancho / alto;
+    camera.updateProjectionMatrix();
+
+    renderer.setPixelRatio(
+        Math.min(window.devicePixelRatio || 1, 1.5)
+    );
+
+    renderer.setSize(ancho, alto);
+});
+
+/* =========================================================
+   35. INICIALIZACIÓN
+========================================================= */
+
+actualizarCarrito();
+
+$('zonaNombre').textContent =
+    'Centro Comercial Digital Andrey';
+
+$('zonaDetalle').textContent =
+    'Ciudad comercial virtual · Popayán, Colombia';
+
+mostrarAviso(
+    'Ciudad Comercial Andrey 3D cargada correctamente'
+);
+
+console.log('Ciudad Comercial Digital Andrey');
+console.log('Negocios:', tiendas.length);
+console.log('NPC:', npcs.length);
+console.log('Three.js:', THREE.REVISION);
+/* ============================================================
+   DIRECCIONES WEB DE LOS NEGOCIOS
+   CADA LOCAL TIENE SU PROPIA PÁGINA DE COMPRA
+============================================================ */
+
+const URLS_NEGOCIOS = {
+
+    "CLUB SOLO PARA SOLTEROS":
+        "https://marketingdigitalandrey.infinityfreeapp.com/andrey_projects_sofware/club_solo_para_solteros/index.php",
+
+    "DIGITAL ANDREY":
+        "https://marketingdigitalandrey.infinityfreeapp.com/MENU/DigitalAndreyPOS.php",
+
+    "MUNDO PUBLICIDAD":
+        "https://marketingdigitalandrey.infinityfreeapp.com/inicio_Mundo_Publicidad_AF.php",
+
+    "NOELIA PASTRY":
+        "https://marketingdigitalandrey.infinityfreeapp.com/MENU/andrey_projects_sofware/PANADERIA/public/Noelia_pastry.php",
+
+    "NOELIA PASTRY – CAMPANARIO":
+        "https://marketingdigitalandrey.infinityfreeapp.com/MENU/andrey_projects_sofware/PANADERIA/public/noeliapastryCAMAPANARIO.php",
+
+    "NOELIA PASTRY – MONTSERRAT":
+        "https://marketingdigitalandrey.infinityfreeapp.com/MENU/andrey_projects_sofware/PANADERIA/public/Noelia_pastry.php",
+
+    "COCOA BOUTIQUE":
+        "https://marketingdigitalandrey.infinityfreeapp.com/MENU/andrey_projects_sofware/tienda_Modas/cocoa.php",
+
+    "SALUD BALANCE":
+        "https://marketingdigitalandrey.infinityfreeapp.com/MENU/andrey_projects_sofware/tienda_variedades/saludBalance.php",
+
+    "LA BODEGA DE PINEDA":
+        "https://marketingdigitalandrey.infinityfreeapp.com/MENU/andrey_projects_sofware/tienda_variedades/LaBodegaDePineda.php",
+
+    "TIENDA YANELLA":
+        "https://marketingdigitalandrey.infinityfreeapp.com/MENU/andrey_projects_sofware/tienda_variedades/yanella.php",
+
+    "CABAÑAS RÍO GRANDE":
+        "https://marketingdigitalandrey.infinityfreeapp.com/MENU/andrey_projects_sofware/hotel/cabana.php",
+
+    "RESTAURANTE SABOR CALLEJERO":
+        "https://marketingdigitalandrey.infinityfreeapp.com/MENU/andrey_projects_sofware/Restaurantes/SaborCallejero.php",
+
+    "SABOR CALLEJERO":
+        "https://marketingdigitalandrey.infinityfreeapp.com/MENU/andrey_projects_sofware/Restaurantes/SaborCallejero.php",
+
+    "TERRAPAN":
+        "https://marketingdigitalandrey.infinityfreeapp.com/MENU/andrey_projects_sofware/PANADERIA/public/clientes_terrapan.php",
+
+    "PANADERÍA TERRAPAN":
+        "https://marketingdigitalandrey.infinityfreeapp.com/MENU/andrey_projects_sofware/PANADERIA/public/clientes_terrapan.php",
+
+    "HELADERÍA LA PLANTA":
+        "https://marketingdigitalandrey.infinityfreeapp.com/HeladeriaLaPlantapop.php",
+
+    "TORTIPAN":
+        "https://marketingdigitalandrey.infinityfreeapp.com/MENU/andrey_projects_sofware/PANADERIA/public/tortipan.php",
+
+    "SANACIÓN NATURAL":
+        "https://marketingdigitalandrey.infinityfreeapp.com/MENU/andrey_projects_sofware/tienda_variedades/tiendanaturistasanacionnatural.php",
+
+    "TALLER DE MOTOS":
+        "https://marketingdigitalandrey.infinityfreeapp.com/MENU/andrey_projects_sofware/tallerdemotos/paginataller.php",
+
+    "GESTIÓN DE PARQUEADERO":
+        "https://marketingdigitalandrey.infinityfreeapp.com/MENU/andrey_projects_sofware/parqueadero/login.php",
+
+    "GIMNASIO":
+        "https://marketingdigitalandrey.infinityfreeapp.com/MENU/andrey_projects_sofware/gimnasios/index.php",
+
+    "ADMINISTRACIÓN TIENDAS":
+        "https://marketingdigitalandrey.infinityfreeapp.com/MENU/andrey_projects_sofware/tienda_variedades/index.php",
+
+    "ADMINISTRACIÓN PANADERÍA":
+        "https://marketingdigitalandrey.infinityfreeapp.com/MENU/andrey_projects_sofware/PANADERIA/public/index.php",
+
+    "TIENDA DE MODAS":
+        "https://marketingdigitalandrey.infinityfreeapp.com/MENU/andrey_projects_sofware/tienda_Modas/tienda_publica.php",
+
+    "PELUQUERÍA":
+        "https://marketingdigitalandrey.infinityfreeapp.com/MENU/andrey_projects_sofware/PeluqueriaGestion/index.php",
+
+    "RESTAURANTES":
+        "https://marketingdigitalandrey.infinityfreeapp.com/MENU/andrey_projects_sofware/Restaurantes/index.php",
+
+    "CENTROS MÉDICOS Y FARMACIAS":
+        "https://marketingdigitalandrey.infinityfreeapp.com/MENU/andrey_projects_sofware/Drogeria/index.php",
+
+    "CLÍNICA VETERINARIA":
+        "https://marketingdigitalandrey.infinityfreeapp.com/MENU/andrey_projects_sofware/Veterinario/index.php",
+
+    "HOTELES":
+        "https://marketingdigitalandrey.infinityfreeapp.com/MENU/andrey_projects_sofware/hotel/login.php",
+
+    "PLANTILLAS LEGALES":
+        "https://marketingdigitalandrey.infinityfreeapp.com/plantillas_legales.php",
+
+    "ARQUITECTOS DEL ESTILO DE VIDA":
+        "https://marketingdigitalandrey.infinityfreeapp.com/menu_estilo_de_vida.php"
+};
+    /* ============================================================
+   CONEXIÓN ENTRE EL VENDEDOR 3D Y LA TIENDA ONLINE
+============================================================ */
+
+function normalizarNombreTienda(nombre) {
+
+    return String(nombre || "")
+        .trim()
+        .toUpperCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/\s+/g, " ");
+}
+
+
+function obtenerUrlNegocio(nombre) {
+
+    const nombreNormalizado = normalizarNombreTienda(nombre);
+
+    for (const [nombreTienda, url] of Object.entries(URLS_NEGOCIOS)) {
+
+        if (normalizarNombreTienda(nombreTienda) === nombreNormalizado) {
+            return url;
+        }
+    }
+
+    // Coincidencias parciales para nombres con variaciones.
+    const coincidencia = Object.entries(URLS_NEGOCIOS).find(([nombreTienda]) => {
+
+        const clave = normalizarNombreTienda(nombreTienda);
+
+        return nombreNormalizado.includes(clave) ||
+               clave.includes(nombreNormalizado);
+    });
+
+    return coincidencia ? coincidencia[1] : null;
+}
+
+
+function comprarEnTiendaActual() {
+
+    if (!tiendaActual) {
+        mostrarAviso("Primero debes entrar a una tienda.");
+        return;
+    }
+
+    const nombre = tiendaActual.nombre || tiendaActual.datos?.nombre;
+
+    const url = obtenerUrlNegocio(nombre);
+
+    if (!url) {
+        mostrarAviso("Esta tienda todavía no tiene una página web configurada.");
+        return;
+    }
+
+    // Se ejecuta directamente desde el clic del usuario.
+    window.open(url, "_blank", "noopener,noreferrer");
+}
+    
+    /* ============================================================
+   BOTÓN COMPRAR EN LA TIENDA ONLINE
+============================================================ */
+
+function agregarBotonCompraVendedor() {
+
+    const dialogo = document.getElementById("dialogoNPC");
+
+    if (!dialogo) return;
+
+    let boton = document.getElementById("btnComprarTiendaWeb");
+
+    if (!boton) {
+
+        boton = document.createElement("button");
+
+        boton.id = "btnComprarTiendaWeb";
+
+        boton.type = "button";
+
+        boton.innerHTML = "🛒 Comprar en la tienda online";
+
+        boton.style.cssText = `
+            display:block;
+            width:100%;
+            padding:14px 18px;
+            margin-top:14px;
+            border:1px solid rgba(255,215,0,.65);
+            border-radius:12px;
+            background:linear-gradient(135deg,#8b5cf6,#5b21b6);
+            color:#fff;
+            font-size:15px;
+            font-weight:800;
+            cursor:pointer;
+            box-shadow:0 5px 18px rgba(91,33,182,.35);
+            transition:transform .2s, box-shadow .2s;
+        `;
+
+        boton.addEventListener("mouseenter", () => {
+            boton.style.transform = "translateY(-2px)";
+            boton.style.boxShadow = "0 8px 24px rgba(91,33,182,.5)";
+        });
+
+        boton.addEventListener("mouseleave", () => {
+            boton.style.transform = "translateY(0)";
+            boton.style.boxShadow = "0 5px 18px rgba(91,33,182,.35)";
+        });
+
+        boton.addEventListener("click", comprarEnTiendaActual);
+
+        dialogo.appendChild(boton);
+    }
+
+    boton.style.display = "block";
+}
+    
+    /* ============================================================
+   BOTÓN DE COMPRA EN EL PANEL DEL NEGOCIO
+============================================================ */
+
+function agregarBotonCompraPanel() {
+
+    const panel = document.getElementById("panelNegocio");
+
+    if (!panel) return;
+
+    let boton = document.getElementById("btnComprarWebPanel");
+
+    if (!boton) {
+
+        boton = document.createElement("button");
+
+        boton.id = "btnComprarWebPanel";
+
+        boton.type = "button";
+
+        boton.innerHTML = "🛍️ VISITAR TIENDA Y COMPRAR";
+
+        boton.style.cssText = `
+            width:100%;
+            padding:15px;
+            margin-top:15px;
+            border:0;
+            border-radius:12px;
+            background:linear-gradient(135deg,#d4af37,#f5d76e);
+            color:#171717;
+            font-weight:900;
+            font-size:15px;
+            cursor:pointer;
+            box-shadow:0 5px 18px rgba(212,175,55,.25);
+        `;
+
+        boton.addEventListener("click", comprarEnTiendaActual);
+
+        const destino = panel.querySelector("#panelContinuar");
+
+        if (destino) {
+            destino.insertAdjacentElement("beforebegin", boton);
+        } else {
+            panel.appendChild(boton);
+        }
+    }
+
+    boton.style.display = "block";
+}
+</script>
+
+</body>
+</html>
